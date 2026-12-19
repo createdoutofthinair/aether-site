@@ -1,0 +1,1804 @@
+{
+  "world": [
+    {
+      "title": "Universe & World Engine",
+      "notes": [],
+      "keywords": "NEREA / MOUNTAIN VALLEY PERSONAL ENGINE PROJECT WEBGPU / C++ / WEBASSEMBLY UNIFIED PLANET • BUILD 151 From an orbital system to a single blade of grass Maxwell Pierce"
+    },
+    {
+      "title": "Field index",
+      "notes": [
+        {
+          "body": "Start with a landscape, follow the machinery behind it, or jump straight to the tree atlas on page 34."
+        }
+      ],
+      "keywords": "03 Mountain Valley Read the scene 04 Architecture Browser, workers and GPU 06 Universe Helion and its eight entries 13 Flight Orbit to eye level 16 Terrain Rings, peaks and streaming 22 Biomes Climate, geology and roads 28 Water and air Reflections, haze and cloud 31 Vegetation Trees, grass and wildlife 41 Frame quality AA, controls and audits 44 Field notes Sources and live routes THE REFERENCE WORLD Nerea Helion / 1.00 AU / 1,650 km radius"
+    },
+    {
+      "title": "Mountain Valley",
+      "notes": [
+        {
+          "heading": "01 The skyline"
+        },
+        {
+          "body": "Choose a saddle on the far ridge. During a descent, the triangle density changes under the camera. The summit heights must still agree where grids meet."
+        },
+        {
+          "heading": "02 The trees"
+        },
+        {
+          "body": "Watch a single crown against the sky. As it grows larger in the frame, individual branches and leaves take over from a shaded image at the same root."
+        },
+        {
+          "heading": "03 The track"
+        },
+        {
+          "body": "Follow the pale track across the slope. Its two tyre ruts, vegetated centre and gravel margins give a scale cue that remains useful after the skyline leaves the frame."
+        }
+      ],
+      "keywords": "19 M ABOVE GROUND / LATE SUMMER 1 2 3"
+    },
+    {
+      "title": "Who owns a frame?",
+      "notes": [
+        {
+          "body": "Three jobs run at different rates. Flight needs a fresh pose, terrain needs time to build, and the GPU needs enough usable geometry to keep drawing."
+        },
+        {
+          "heading": "Terrain worker"
+        },
+        {
+          "body": "JavaScript schedules work and transfers ownership of buffers. C++ compiled to WebAssembly handles numerical kernels. WGSL shaders run the draw and compute passes. The software renderer supplies a fallback when WebGPU is unavailable."
+        }
+      ],
+      "keywords": "01 INPUT Keys, stick, route FLIGHT WASM Advance the pose FRAME PLAN Choose visible work target + flags resident state 02 FORECAST Select a target pose LAND WASM Heights, mesh, roots SNAPSHOT Revision and ranges active buffers mesh + roots 03 WebGPU COMPUTE Fit grids, cull plants RASTER Depth, colour, shadows RESOLVE Air, AA and display Browser"
+    },
+    {
+      "title": "The route of a terrain request",
+      "notes": [
+        {
+          "body": "A terrain packet can arrive after the pilot has moved on. AETHER checks whether it still covers the camera before replacing the visible mesh."
+        },
+        {
+          "heading": "What counts as compatible?"
+        },
+        {
+          "body": "The chart, terrain flags, plant density and flight mode must agree. A pose check then decides whether the packet covers the requested view."
+        },
+        {
+          "heading": "What happens to stale work?"
+        },
+        {
+          "body": "The scheduler can recycle a rejected transfer, stage useful work or dispatch a new request. Only an exact topology match permits a partial update."
+        }
+      ],
+      "keywords": "PILOT SCHEDULER WORKER GPU DISPLAY Current pose Predicted pose + revision Keep drawing the last compatible mesh Finished packet Validate, then upload changed byte ranges Present Return spare buffer"
+    },
+    {
+      "title": "Helion and its neighbours",
+      "notes": [
+        {
+          "body": "System seed 0 names the home system. A seed selects a family of orbital records. Time determines where those bodies are along their paths."
+        },
+        {
+          "heading": "A physical starting point"
+        },
+        {
+          "body": "The stellar kernel derives luminosity from mass. It scales orbital distances by the square root of luminosity and varies the generated orbits by seed."
+        },
+        {
+          "heading": "A moon has a parent"
+        },
+        {
+          "body": "The catalogue adds Selene’s relative position to Nerea’s position. The belt uses a representative target. The icons above show identities, with sizes enlarged for legibility."
+        }
+      ],
+      "keywords": "1,000,000 ADDRESSABLE SYSTEM SEEDS 5,772 K HELION TEMPERATURE 0.95 – 1.67 AU CATALOGUE TEMPERATE BAND 8 ENTRIES PER SEED Cinder 0.38 AU Veyra 0.71 AU Nerea 1.00 AU Tharsen 1.62 AU Shattered Belt 2.78 AU Orvantis 5.25 AU Cryon 10.60 AU Selene"
+    },
+    {
+      "title": "The Goldilocks zone moves with the star",
+      "notes": [
+        {
+          "body": "AETHER gives each star a mass. That one choice changes the brightness of its sky, the distance of its temperate band and the length of a year."
+        },
+        {
+          "heading": "Why the band moves"
+        },
+        {
+          "body": "Luminosity scales with stellar mass raised to 3.8. Received light falls with the square of distance. Double the distance and a planet gets one quarter of the light."
+        },
+        {
+          "heading": "A design choice"
+        },
+        {
+          "body": "The inner and outer limits are 0.95 and 1.67 AU times the square root of luminosity. Generated orbits use that same scale, with up to 10% variation. This keeps similar worlds near comparable light levels."
+        },
+        {
+          "heading": "How the year works"
+        },
+        {
+          "body": "Kepler’s third law sets the orbital period. Five iterations solve for position along the ellipse. The engine samples the orbit at any time without stepping through every earlier frame."
+        },
+        {
+          "heading": "Why Tharsen is cold"
+        },
+        {
+          "body": "At 1.62 AU, Tharsen lies inside Helion’s band. Its model temperature is only 213 K. The band is a guide to incident light. Surface reflectivity and atmospheric warming still matter."
+        }
+      ],
+      "keywords": "TEMPERATE BAND / ORBITAL DISTANCE IN AU 0.8 suns 0.62–1.09 1.0 suns 0.95–1.67 1.2 suns 1.34–2.36 AMBER DOT / A FIXED ORBIT AT 1 AU"
+    },
+    {
+      "title": "Why the second planet is hotter",
+      "notes": [
+        {
+          "body": "Cinder receives more than three times as much light as Veyra. The hotter world is Veyra. A single atmospheric parameter reverses the order."
+        },
+        {
+          "heading": "A temperature estimate"
+        },
+        {
+          "body": "Multiply the incoming flux by the fraction absorbed. Take the fourth root, multiply by 278.3 K and add the world’s fixed warming allowance. Veyra gets 340 K of extra warmth."
+        },
+        {
+          "heading": "Where type comes from"
+        },
+        {
+          "body": "A catalogue slot sets the starting family. In generated systems the ocean slot becomes an ice shelf below 273 K, hot shallows above 313 K or an archipelago in between. The initial type guides the terrain profile."
+        },
+        {
+          "body": "Iron oxides shift sand from ochre to rust. Height exposes darker rock, drainage darkens worn channels and salt collects in low basins. Light and surface relief change the final colour seen from orbit."
+        }
+      ],
+      "keywords": "Cinder Veyra Nerea Selene WORLD FLUX REFLECTED WARMING MODEL Cinder 6.69× 12% +0 K 433 K Veyra 1.99× 54% +340 K 612 K Nerea 1.00× 30% +33 K 288 K Selene 1.00× 11% +0 K 270 K THARSEN / HOW THE SHADER PAINTS A COLD DESERT Sand Oxide Rock Salt"
+    },
+    {
+      "title": "Eight entries in the home system",
+      "notes": [
+        {
+          "body": "These views come from the orbital renderer. The catalogue also assigns a resource, a radius and a surface rule to each destination."
+        }
+      ],
+      "keywords": "01 Scorched rock 1,040 km / TUNGSTEN 02 Volcanic world 1,780 km / SULFUR 03 Ocean world 1,650 km / BIOMASS 04 Rocky moon 420 km / TITANIUM 05 Cold desert 1,290 km / IRON 06 Asteroid field 51 km / PLATINUM 07 Ringed gas giant 12,700 km / NO SURFACE 08 Frozen world 950 km / WATER ICE Cinder Veyra Nerea Selene Tharsen Shattered Belt Orvantis Cryon"
+    },
+    {
+      "title": "A planet starts with 16 controls",
+      "notes": [
+        {
+          "body": "A type supplies a starting profile. The seed varies it, then age, temperature, pressure and gravity adjust specific processes. The matrix shows the actual Helion profiles."
+        },
+        {
+          "body": "Volcanism 0.15 0.76 0.22 0.06 0.08 0.00 0.00 0.10"
+        },
+        {
+          "body": "Wind erosion 0.00 0.14 0.45 0.00 0.89 0.00 1.00 0.00"
+        },
+        {
+          "body": "Sediment 0.11 0.11 0.58 0.05 1.00 0.22 0.00 0.17"
+        },
+        {
+          "body": "Slope erosion 0.55 0.71 0.70 0.30 0.46 0.61 0.00 0.49"
+        },
+        {
+          "body": "Ice cover 0.00 0.00 0.20 0.00 0.10 0.00 0.00 0.94"
+        },
+        {
+          "body": "Fractures 0.98 0.77 0.56 0.54 0.45 0.87 0.00 0.95"
+        },
+        {
+          "body": "Ocean cover 0.00 0.00 0.86 0.00 0.00 0.00 0.00 0.00"
+        },
+        {
+          "body": "Impact retention 1.00 0.08 0.04 1.00 0.24 1.00 0.00 0.22"
+        },
+        {
+          "body": "Iron oxides 0.59 0.51 0.29 0.10 0.87 0.51 0.18 0.05"
+        },
+        {
+          "body": "Humidity 0.00 0.18 0.92 0.00 0.10 0.00 0.79 0.06"
+        },
+        {
+          "body": "Fault density 0.64 0.60 0.35 0.59 0.77 0.84 0.61 0.61"
+        },
+        {
+          "body": "Storm strength 0.00 0.79 0.68 0.00 0.44 0.00 0.75 0.26"
+        },
+        {
+          "heading": "Cold surfaces"
+        },
+        {
+          "body": "Ice is limited by the temperature term. Hot Veyra receives zero ice cover."
+        },
+        {
+          "heading": "Age and impact"
+        },
+        {
+          "body": "Age can raise impact retention and reduce volcanism. The initial type still matters."
+        },
+        {
+          "heading": "Different paths"
+        },
+        {
+          "body": "Nerea has authored maps. The gas giant has no solid ground. Their profiles do not imply identical rendering paths."
+        }
+      ],
+      "keywords": "Cinder Veyra Nerea Selene Tharsen Belt Orvantis Cryon Uplift 0.36 0.72 0.84 0.17 0.76 0.06 0.00 0.45 Runoff 0.00 0.00 0.92 0.00 0.63 0.00 0.00 0.05 Relief 0.58 1.00 0.81 0.42 0.86 0.35 0.00 0.65 Folding 0.54 0.76 0.98 0.49 0.98 0.35 1.00 0.56"
+    },
+    {
+      "title": "From a seed to a surface",
+      "notes": [
+        {
+          "body": "For generated solid worlds, a worker builds regional geology once. The renderer can change the camera and illumination without rebuilding that geology."
+        },
+        {
+          "body": "At close range a nested local grid takes over the rocky surface. The renderer tests for that path within 48 km."
+        },
+        {
+          "body": "A 512 × 257 grid includes both poles. A location on the sphere drives the noise, so wrapping longitude does not introduce a new random seed."
+        },
+        {
+          "body": "Four passes recompute steepest descent, accumulate drainage and move material. The channels carry height, exposed rock, drainage area and loose sediment."
+        },
+        {
+          "body": "The worker converts the field to half precision. CPU contact uses the decoded heights from that same representation, reducing disagreement with the GPU."
+        },
+        {
+          "body": "A compute pass writes colour and relief, then builds mip levels. The active map can reach 6,144 × 3,072 pixels. A profile edit invalidates the corresponding bake."
+        }
+      ],
+      "keywords": "THARSEN / COLD DESERT 01 Sample a sphere 02 Move sediment downhill 03 Agree on the height 04 Bake the active globe"
+    },
+    {
+      "title": "One light, two local frames",
+      "notes": [
+        {
+          "body": "Selene moves around Nerea. To shade the moon correctly the engine needs both the direction to the star and the much shorter vector to its companion."
+        },
+        {
+          "heading": "Keep the short vector"
+        },
+        {
+          "body": "When viewing a moon, the engine can negate its parent-relative vector to recover the parent. Subtracting two astronomical positions in a shader would discard useful precision."
+        },
+        {
+          "heading": "Keep the sun separate"
+        },
+        {
+          "body": "The solar bearing and elevation are resolved in a local east, north and up basis. The star’s radius and distance set its angular size. A change of solar phase leaves the camera orientation alone."
+        }
+      ],
+      "keywords": "HELION 7,200 KM CENTRE TO CENTRE 420 km radius 12.75 h ORBITAL PERIOD Nerea Selene"
+    },
+    {
+      "title": "A horizon that turns with you",
+      "notes": [
+        {
+          "heading": "At planetary scale"
+        },
+        {
+          "body": "The camera travels relative to a body. Its position determines a local up vector. East and north lie in the tangent plane, which turns as the pilot crosses the globe."
+        },
+        {
+          "heading": "At the surface"
+        },
+        {
+          "body": "In the terrain chart, the second axis points up and the third runs north. The engine converts velocity into this basis so the aircraft keeps moving along the same path."
+        },
+        {
+          "heading": "At the GPU"
+        },
+        {
+          "body": "Subtract the nearby origin while positions still have double precision. Only then pass smaller offsets to the GPU. This keeps fine motion legible on a planet millions of metres wide."
+        }
+      ],
+      "keywords": "NEREA / MEAN RADIUS 1,650 KM EAST NORTH UP LOCAL AXES 01 / APPROACH Keep the pilot’s direction"
+    },
+    {
+      "title": "The descent has two overlaps",
+      "notes": [
+        {
+          "body": "Nerea changes its terrain mesh and its planetary view at different heights. Follow the bands from left to right as the aircraft descends."
+        },
+        {
+          "heading": "190 to 38 km / view"
+        },
+        {
+          "body": "The orbital and local views blend over a fivefold change in height. A logarithmic weight eases the handover. Holding the projection anchor steady during much of the approach limits apparent drift."
+        },
+        {
+          "heading": "22 to 12 km / terrain"
+        },
+        {
+          "body": "The regular grid and the cube faces now cover the same region. The matching pass reads the finished grid and fits overlapping cube vertices to its height. Below this band, surface rings carry the terrain."
+        }
+      ],
+      "keywords": "ORBIT LIMB HIGH FLIGHT VALLEY TRACK 400 KM 190 KM 38 KM 22 KM 12 KM 1 KM Orbital view Local view Cube quadtree Surface rings"
+    },
+    {
+      "title": "Speed follows altitude",
+      "notes": [
+        {
+          "body": "A ravine can open beneath the aircraft in a single frame. That change in clearance should never feel like opening the throttle. The cruise curve uses altitude above sea level, while terrain detail responds to clearance."
+        },
+        {
+          "heading": "Manual flight"
+        },
+        {
+          "body": "At the reference throttle setting the curve stays at 70 m/s through 12 km. Beyond the plateau, speed increases progressively. Both axes use logarithmic scales."
+        },
+        {
+          "heading": "Recorded approaches"
+        },
+        {
+          "body": "A scripted flight eases into and out of a logarithmic height path. On a descent across 120 m, the river sequence can hold there for three seconds before continuing."
+        }
+      ],
+      "keywords": "CRUISE SPEED / METRES PER SECOND SELECTED FLIGHT CORE SAMPLES 100 1,000 10,000 100,000 1 km 10 km 100 km 1,000 km 12 KM ALTITUDE SPEED 12 km 70 m/s 15 km 286 m/s 20 km 992 m/s 50 km 6,186 m/s 100 km 15,139 m/s 190 km 31,320 m/s 1,000 km 177,104 m/s"
+    },
+    {
+      "title": "A contour map of Mountain Valley",
+      "notes": [
+        {
+          "body": "Start on the track, 25 metres east and 110 metres south of the local origin. The map and the profile below use the same height field that supports the camera."
+        },
+        {
+          "heading": "Reading the slope"
+        },
+        {
+          "body": "Each line climbs 40 metres. Every fifth line is heavier. Where lines crowd together, the same horizontal step produces a larger climb. The sample falls in temperate rainforest, with a rain index of 0.748."
+        },
+        {
+          "body": "451 samples along the white arrow, 2 m apart."
+        }
+      ],
+      "keywords": "START N 1 KM 1,298 m TRACK ELEVATION 19.5 °C MODEL TEMPERATURE SOUTHBOUND PROFILE / ELEVATION IN METRES 1,500 1,375 1,250 0 m 300 m 600 m 900 m"
+    },
+    {
+      "title": "Where the extra triangles go",
+      "notes": [
+        {
+          "body": "The aircraft carries a nest of square grids. A fine patch covers the centre, and each successive ring doubles the distance between samples. This is terrain level of detail, or LOD."
+        },
+        {
+          "heading": "A reusable pattern"
+        },
+        {
+          "body": "A regular grid has 96 × 96 cells. The outer meshes omit the middle 48 × 48 because a finer grid fills that space. Each full vertex grid holds 97 × 97 records of 48 bytes."
+        },
+        {
+          "heading": "Climb and the centre changes"
+        },
+        {
+          "body": "At 2 m of clearance, this sample starts at L0. At 50 m it starts at L3. Compute workgroups of 8 × 8 fill the grid. Adaptive splits can change which ranges the renderer writes."
+        }
+      ],
+      "keywords": "CENTRED VIEW / SIMPLIFIED CELL COUNT LEVEL SPACING WIDTH QUADS L0 6.25 cm 6 m 9,216 L1 12.5 cm 12 m 6,912 L2 25 cm 24 m 6,912 L3 50 cm 48 m 6,912"
+    },
+    {
+      "title": "Holding a mountain in place",
+      "notes": [
+        {
+          "body": "Watch the outline of the ridge as the aircraft climbs. If a coarser grid misses the crest between two samples, the summit can appear to sink."
+        },
+        {
+          "body": "A 4,096 m section sampled every 8 m, from west to east."
+        },
+        {
+          "heading": "Anchor the crest"
+        },
+        {
+          "body": "Levels 8 through 13 use fixed sample positions at spacings from 16 to 512 metres. Preserving those positions helps the outline survive a grid change. Lighting can still use a filtered surface."
+        },
+        {
+          "heading": "Delay the coarse grid"
+        },
+        {
+          "body": "At 3,000 m above ground, the scheduler uses a detail height of 1,200 m. That keeps the 16 m grid in play. Flight and collision still see the true clearance."
+        },
+        {
+          "heading": "Know the limit"
+        },
+        {
+          "body": "As the fine layer retires, blending eases the handover. A peak narrower than the next grid spacing can still lose height. Check the silhouette separately from moving shadows."
+        }
+      ],
+      "keywords": "MOUNTAIN VALLEY / WESTERN RIDGE 2,500 2,050 1,600 0 km 1.024 km 2.048 km 3.072 km 4.096 km"
+    },
+    {
+      "title": "Read a hillside in layers",
+      "notes": [
+        {
+          "body": "Two renders share a camera position and heading. Trace the saddle at the centre, then compare the valley floor. Trees change the apparent shape of the slope."
+        },
+        {
+          "heading": "Look for a seam"
+        },
+        {
+          "body": "Move the camera across a grid edge with vegetation hidden. A kink in the bare ridge points to sampling, grid alignment or a mismatch at the edge."
+        },
+        {
+          "heading": "Look for a hole"
+        },
+        {
+          "body": "Restore the canopy. If the terrain stays solid while portions of the forest become thin, check crown coverage and the overlap between mesh and impostor."
+        },
+        {
+          "heading": "Read the canopy"
+        },
+        {
+          "body": "Follow the tree line down the ridge. The trees make the slope appear steeper where their crowns overlap. The clearing exposes the underlying contour."
+        }
+      ],
+      "keywords": "01 / GROUND WITH TREES HIDDEN 02 / CANOPY AND GROUND"
+    },
+    {
+      "title": "When the worker can skip a build",
+      "notes": [
+        {
+          "body": "At flight speed, the pilot can leave a patch before the worker finishes it. The scheduler checks how far the current result can carry the camera before it commissions more terrain."
+        },
+        {
+          "body": "Read chart position, altitude and recent travel."
+        },
+        {
+          "body": "Estimate where the camera will be when work arrives."
+        },
+        {
+          "body": "If coverage runs out, send the newest useful request."
+        },
+        {
+          "body": "In a virtual 60 Hz flight the coverage check saved one request every two frames. The test exercises dispatch logic. Real savings depend on speed, camera changes and how quickly the worker returns."
+        },
+        {
+          "body": "Only defer the next request if frames are at most 40 ms apart and the forecast fits within 85 ms. Below 18.24 m, the projected packet age must also stay within 95 ms."
+        },
+        {
+          "heading": "What gets reused"
+        },
+        {
+          "body": "A shared WebAssembly arena can expose finished ranges directly. Where sharing is unavailable, the receiver sends spare transfer buffers back for reuse."
+        },
+        {
+          "heading": "What a busy trace means"
+        },
+        {
+          "body": "JavaScript still schedules work. Compare queue delay, build time, copy time and GPU submission before attributing a long spike to garbage collection."
+        }
+      ],
+      "keywords": "01 OBSERVE 02 PREDICT 03 CHECK COVER Can the current packet cover that pose safely? 04 DISPATCH 85 ms MAXIMUM LOOK AHEAD 600 SIMULATED FRAMES 300 REQUESTS AVOIDED SHORT PREDICTION WINDOW 2�t + max(�t, latency)"
+    },
+    {
+      "title": "A moving window of materials",
+      "notes": [
+        {
+          "body": "Imagine the camera crossing one tile to the east. Most of the material data is still useful. A wrapping cache reuses the slots that have just fallen behind."
+        },
+        {
+          "heading": "Three scales"
+        },
+        {
+          "body": "Each camera maintains tables at relative scales of 1, 5 and 25. The tables track which world tile lives in each physical slot."
+        },
+        {
+          "heading": "One new column"
+        },
+        {
+          "body": "When a tile index wraps, the incoming column can take the departing column’s slots. One scale can account for an entire batch of eight jobs."
+        },
+        {
+          "heading": "A separate far field"
+        },
+        {
+          "body": "Distant terrain uses its own cache. A sharp patch in front of the camera and a stable horizon depend on different working sets."
+        }
+      ],
+      "keywords": "01 BEFORE 8 OUTGOING 02 REUSE 56 RETAINED 03 REFILL 8 INCOMING 192 slots 3 SCALES × 8 × 8 PAGES 8 jobs MAXIMUM PER PLANNING BATCH 100 km MATERIAL WRAP PERIOD"
+    },
+    {
+      "title": "Across the warm latitudes",
+      "notes": [
+        {
+          "body": "Compare jungle and desert. Both sites are warm. Their rainfall indices sit at opposite ends of the scale, and very different amounts of bare ground remain visible."
+        },
+        {
+          "heading": "Dry steppe"
+        },
+        {
+          "body": "Temperature and elevation come from the terrain sample at the camera anchor. The green bar shows rainfall on the engine’s zero-to-one scale."
+        }
+      ],
+      "keywords": "01 26.8 °C 176 m 0.90 rain 02 24.8 °C 382 m 0.65 rain 03 24.1 °C 175 m 0.41 rain 04 24.1 °C 131 m 0.10 rain 05 15.7 °C 349 m 0.35 rain 06 9.8 °C 433 m 0.21 rain 07 Prairie 12.9 °C 360 m 0.38 rain FIELD KEY NEXT / SITES 08–14 Equatorial jungle Monsoon forest Savanna Hot desert Chaparral"
+    },
+    {
+      "title": "From woodland to polar ice",
+      "notes": [
+        {
+          "body": "Compare the conifers on broken ground with the exposed alpine ridges. The final stop returns to a tropical coast, where the shoreline cuts across the woodland."
+        },
+        {
+          "heading": "Polar ice"
+        },
+        {
+          "body": "Each image uses its own flight height and heading. The figures describe one point at each site. A neighbouring slope can support different cover."
+        }
+      ],
+      "keywords": "08 13.2 °C 319 m 0.61 rain 09 11.1 °C 721 m 0.86 rain 10 4.7 °C 336 m 0.63 rain 11 -1.0 °C 259 m 0.46 rain 12 1.0 °C 2,773 m 0.50 rain 13 -14.1 °C 434 m 0.49 rain 14 Tropical coastal woodland 28.4 °C 7 m 0.80 rain READING THE SITES NEXT / CLIMATE MAP Deciduous woodland Temperate rainforest Boreal taiga Tundra Alpine highlands"
+    },
+    {
+      "title": "Fourteen climates on one globe",
+      "notes": [
+        {
+          "body": "A biome is more than a latitude. At nearly the same temperature, the dry steppe, prairie and rainforest occupy very different parts of Nerea’s rainfall range."
+        },
+        {
+          "heading": "04 and 03 / same heat"
+        },
+        {
+          "body": "Hot desert and savanna both sit near 24 °C. The savanna receives a rain index of 0.42, more than four times the desert value. Scattered trees break up its grassland."
+        },
+        {
+          "heading": "09 / two rainforests"
+        },
+        {
+          "body": "The atlas site samples 11.1 °C and 0.86 rain. The Mountain Valley track sits at 19.5 °C and 0.75. Both fall into temperate rainforest. A biome label still leaves room for local variation."
+        }
+      ],
+      "keywords": "NEREA / EQUIRECTANGULAR SURFACE COLOUR 0.00 0.25 0.50 0.75 1.00 -15 °C 0 °C 15 °C 30 °C RAIN INDEX / TEMPERATURE 01 02 03 04 05 06 07 08 09 10 11 12 13 14"
+    },
+    {
+      "title": "What the ground shader reads",
+      "notes": [
+        {
+          "body": "A sunlit slope needs several kinds of information at once. The engine packs them into texture layers, then combines those samples with the shape and moisture of the terrain."
+        },
+        {
+          "heading": "From material data to a surface"
+        },
+        {
+          "body": "Slope and regional variation determine how much bedrock breaks through. Oxide tint shifts the colour, broken stone accumulates along ledges and small relief changes the normal that catches the sun."
+        },
+        {
+          "heading": "Filtering the distant slope"
+        },
+        {
+          "body": "Each layer has smaller prefiltered copies called mipmaps. Texture gradients select the scale that fits a pixel, reducing shimmer from stone chips that have become too small to resolve."
+        }
+      ],
+      "keywords": "1024² / RGBA8 1024² / RGBA8 512² / RGBA8 512² / RGBA8 512² / RGBA8 IN FLIGHT / ROCK FIELDS Ground A Ground B Stone A Stone B Scree"
+    },
+    {
+      "title": "The track through Mountain Valley",
+      "notes": [
+        {
+          "heading": "01 Shape"
+        },
+        {
+          "body": "The graded shoulder cuts into the slope. The vertex pass sinks loose stone where the road needs a clean surface. On the outside edge, exposed soil gives way to vegetation."
+        },
+        {
+          "heading": "02 Wear"
+        },
+        {
+          "body": "Parallel tyre marks break up the pale strip. Gravel, darker grooves and the lighter ridge between the wheels make the direction of travel easy to read."
+        },
+        {
+          "heading": "03 Scale"
+        },
+        {
+          "body": "Near the ground, parallax shifts fine surface detail with the viewing angle. Farther up the track, the broader colour of the wheel paths carries the shape."
+        }
+      ],
+      "keywords": "NEREA / GROUND LEVEL"
+    },
+    {
+      "title": "Sixteen changes to the valley",
+      "notes": [
+        {
+          "body": "These paired frames come from the engine’s development captures. Compare the colour of the hillside in the first pair and the surface between the wheel tracks in the second."
+        }
+      ],
+      "keywords": "BEFORE 49 THROUGH 54 THROUGH 54 THROUGH 64 A / Season, vegetation age and landscape light B / Grass groupings, gravel and fine surface shading 49 Seasonal moisture 50 Tree age 51 Dry grass 52 Weathered roads 53 Rock joints 54 Landscape lighting 55 Grass colonies 56 Gravel and ruts 57 Crown silhouette 58 Crown depth lighting 59 Ground parallax 60 Plant contact shadows 61 Meadow wind 62 High cirrus 63 Atmospheric light 64 Distant detail stability"
+    },
+    {
+      "title": "Two scales of moving water",
+      "notes": [
+        {
+          "body": "A river bend needs a readable shoreline. Out at sea, the same view can contain individual wave faces and a distant band of sun glitter. Each scale needs its own filtering."
+        },
+        {
+          "heading": "Wave shape"
+        },
+        {
+          "body": "A 512 × 512 texture stores the wave spectrum in four channels. Larger waves move vertices. Signed slopes carry finer ripples into the surface normal. Ten mip levels span the distance."
+        },
+        {
+          "heading": "Reflected colour"
+        },
+        {
+          "body": "A separate 672 × 384 reflection pass gives the water a view of its surroundings. Changing the normal changes which part of that image the viewer sees."
+        },
+        {
+          "heading": "Sun glitter"
+        },
+        {
+          "body": "At a grazing angle a pixel covers a long, narrow strip of water. The glint filter accounts for this footprint so tiny facets are less likely to flash as the camera moves."
+        }
+      ],
+      "keywords": "01 / RIVERBANK 02 / OPEN WATER"
+    },
+    {
+      "title": "What gives the valley its depth",
+      "notes": [
+        {
+          "heading": "01 The canopy"
+        },
+        {
+          "body": "At the roadside, contact shadows place individual stems on the ground. Tree shadows break up the hillside. A 1,536² terrain shadow map carries broader changes in direct light."
+        },
+        {
+          "heading": "02 The next ridge"
+        },
+        {
+          "body": "A separate 1,024² ridge field accounts for distant terrain blocking the sun. A valley can fall into shade while a higher shoulder still receives direct light."
+        },
+        {
+          "heading": "03 The air between"
+        },
+        {
+          "body": "Scattered light brightens distant shadows. The far ridges lose contrast first. Their silhouettes still tell the eye how many valleys lie between here and the horizon."
+        }
+      ],
+      "keywords": "NEAR SHADOW / RIDGE OCCLUSION / AIR 01 02 03"
+    },
+    {
+      "title": "Reusing the sky between frames",
+      "notes": [
+        {
+          "body": "Clouds drift as the pilot moves. The renderer projects the previous cloud result into the new view and checks whether the weather and light still agree."
+        },
+        {
+          "body": "Above 2.6 million output pixels the base air grid changes from one half to one third along each axis. The low grid retains four fifths of each dimension."
+        },
+        {
+          "body": "Sample the volume with a 128² jitter pattern."
+        },
+        {
+          "body": "Account for camera motion and wind displacement."
+        },
+        {
+          "body": "Check time, view continuity, lighting and settings."
+        },
+        {
+          "body": "Combine valid history with fresh cloud samples."
+        },
+        {
+          "heading": "When the old sky must go"
+        },
+        {
+          "body": "A gap longer than 0.2 s, a wind offset change of at least five units or a solar visibility change of 0.08 or more invalidates the previous result. Rejecting that history avoids painting old cloud shapes across a new sky."
+        }
+      ],
+      "keywords": "PLANETARY WEATHER / COVERAGE FIELD OUTPUT AIR GRID LOW GRID 1,920 × 1,080 960 × 540 768 × 432 2,560 × 1,440 854 × 480 684 × 384 3,840 × 2,160 1,280 × 720 1,024 × 576 TRACE REPROJECT VALIDATE RESOLVE"
+    },
+    {
+      "title": "A forest seen at flight speed",
+      "notes": [
+        {
+          "body": "The renderer needs to know which plants can affect the image before it spends time drawing branches. It groups nearby roots, checks visibility and prepares separate work for the camera and the sun."
+        },
+        {
+          "body": "Index nearby plants in batches."
+        },
+        {
+          "body": "Test bounds against the view and a depth pyramid."
+        },
+        {
+          "body": "Order distant crowns by depth for blending."
+        },
+        {
+          "body": "Submit the retained ranges for colour and shadow."
+        },
+        {
+          "heading": "Can a whole group be hidden?"
+        },
+        {
+          "body": "A hierarchy of depth images lets the renderer test a large area with few samples. A group can be skipped when nearer terrain hides its bounds. A visible tip keeps the group eligible."
+        },
+        {
+          "heading": "Will its shadow still be visible?"
+        },
+        {
+          "body": "A crown outside the frame can shade a visible section of the valley. The shadow pass uses its own bounds and draw ranges, so the edge of the screen does not decide where sunlight ends."
+        }
+      ],
+      "keywords": "BANKED PASS OVERHEAD PASS SLOPE AND CLEARING GROUP ROOTS CULL SORT DRAW"
+    },
+    {
+      "title": "How large is a tree on screen?",
+      "notes": [
+        {
+          "body": "A close tree uses branches and leaf geometry. In the distance, a view-dependent image called an impostor carries the same crown. AETHER measures projected size to decide when to make the exchange."
+        },
+        {
+          "heading": "01 Project"
+        },
+        {
+          "body": "For this lens, height in pixels is approximately 840 times the tree height divided by forward distance. Zoom in and the same tree can justify more geometry."
+        },
+        {
+          "heading": "02 Stagger"
+        },
+        {
+          "body": "At unit scale the preferred blend spans roughly 157 to 99 pixels. Each root offsets the transition slightly. Distance bounds keep it inside the range where both versions are available."
+        },
+        {
+          "heading": "03 Resolve"
+        },
+        {
+          "body": "Where both exist, pair the mesh with its own card and blend their colour. The depth pass writes pixels at a combined weight of 0.5 or more, keeping distant trees behind the solid crown."
+        }
+      ],
+      "keywords": "100 M 168 PX 150 M 112 PX 250 M 67 PX PREFERRED CARD WEIGHT / REFERENCE LENS 190 px 157 px 99 px 60 px MESH IMPOSTOR"
+    },
+    {
+      "title": "A branch has to stay attached",
+      "notes": [
+        {
+          "body": "Wind makes a small error between parent and child branches obvious. AETHER’s attachment check follows the forks through several poses and measures the largest gap."
+        },
+        {
+          "body": "Inspect forks against open sky, where a floating tip or a gap at the trunk is easiest to see."
+        },
+        {
+          "heading": "Follow the parent"
+        },
+        {
+          "body": "The test checks whether a visible child still has a supporting branch. It also checks for masked tips. Across this set it found zero orphaned branches and zero masked tips."
+        },
+        {
+          "heading": "Separate movement from shading"
+        },
+        {
+          "body": "The gap is a distance in the model. A connected branch can still lose its silhouette at a distance. The next plates show how the renderer preserves its outline."
+        }
+      ],
+      "keywords": "CROWN DETAIL / LOOKING UP 370 FORKS TESTED 4,440 OBSERVATIONS 0.779 mm LARGEST GAP OBSERVATION BREAKDOWN 4,200 VISIBLE 240 CULLED"
+    },
+    {
+      "title": "One crown, 49 views",
+      "notes": [
+        {
+          "body": "A flat photograph looks convincing from one direction. For a banked turn above a forest, the renderer also needs to know what the top of the tree looks like."
+        },
+        {
+          "heading": "Fold the hemisphere into a square"
+        },
+        {
+          "body": "The centre looks down the trunk. Moving outwards lowers the camera until it reaches the horizon at the boundary. The square packs the upper half of an octahedron into a regular grid."
+        },
+        {
+          "heading": "Between stored angles"
+        },
+        {
+          "body": "The shader finds the triangle around the current direction. It blends three neighbouring views, using the depth in each one to shift the samples before combining them."
+        }
+      ],
+      "keywords": "21 21 HORIZON 22 22 OBLIQUE 24 24 OVERHEAD"
+    },
+    {
+      "title": "The four crown families",
+      "notes": [
+        {
+          "body": "Each column shows one side view above its entire directional atlas. Compare how much sky remains between branches near the horizon and how the silhouette closes from above."
+        }
+      ],
+      "keywords": "01 Broad conifer 02 Narrow conifer 03 Green broadleaf 04 Autumn broadleaf"
+    },
+    {
+      "title": "Keeping the leaves at a distance",
+      "notes": [
+        {
+          "body": "The bake starts at 320 × 320 samples per direction. Each view becomes a pair of 160 × 160 texture layers, then five progressively smaller copies. The smallest is just five pixels across."
+        },
+        {
+          "heading": "A little parallax"
+        },
+        {
+          "body": "A branch near the camera should move faster across the image than one behind it. Signed depth shifts each sample as the view rotates. A cap of 0.049 in texture coordinates limits stretching."
+        },
+        {
+          "heading": "A crown that can turn into the light"
+        },
+        {
+          "body": "The relief layer also carries a normal. The shader blends normals by coverage, so transparent texels have little influence on the light at a leaf edge."
+        },
+        {
+          "heading": "10²"
+        },
+        {
+          "body": "A simple average can push thin leaves below the 0.32 alpha cutoff. The bake adjusts coverage at each size against the original mask. At 5 × 5 the mean error stays below one point, though the worst individual view reaches 6.785 points."
+        }
+      ],
+      "keywords": "Colour and coverage Signed displacement Surface orientation MEAN ABSOLUTE COVERAGE ERROR IN PERCENTAGE POINTS / 196 VIEWS 0.000 0.150 0.083 0.100 0.282 5² 0.852 Pigment Depth Normal 160² 80² 40² 20²"
+    },
+    {
+      "title": "Making the impostor match the tree",
+      "notes": [
+        {
+          "body": "Render the mesh and impostor under identical light, measure the difference, then store a small correction. The test below uses new combinations of camera, sun, scale and rotation that the fit never saw."
+        },
+        {
+          "body": "4 families × 4 view angles × 4 sun elevations × 5 relative angles × 3 sizes × 2 rotations."
+        },
+        {
+          "body": "Combine both rotations. Fit gain, contrast, reference luminance and an edge offset."
+        },
+        {
+          "body": "Pack four channels per cell. The shader reads the correction for the current lighting and view."
+        },
+        {
+          "body": "Each bar is the mean absolute percentage difference from the mesh across 256 pairs. Smaller is better."
+        },
+        {
+          "heading": "Contrast benefits most"
+        },
+        {
+          "body": "Contrast error fell by 46.6% relative to the uncorrected views. Brightness was already close. Coverage improved, but gaps can still appear in a moving forest."
+        }
+      ],
+      "keywords": "RENDER 1,920 PAIRS FIT 960 CELLS UPLOAD 3,840 BYTES HOLDOUT ERROR / 64 ANGLES PER FAMILY UNCORRECTED CALIBRATED Brightness 1.70% 1.60% Contrast 23.49% 12.55% Coverage 5.47% 3.42% CONTRAST BEFORE AFTER Broad conifer 20.22% 10.85% Narrow conifer 24.22% 13.33% Green broadleaf 25.70% 13.86% Autumn broadleaf 23.81% 12.18%"
+    },
+    {
+      "title": "Below the canopy",
+      "notes": [
+        {
+          "heading": "At the roots"
+        },
+        {
+          "body": "Clumps begin with a fixed set of root positions. The first few blades already span the patch, so drawing fewer of them leaves grass in the same part of the meadow."
+        },
+        {
+          "heading": "Along the stem"
+        },
+        {
+          "body": "The closest clumps add curved blades. Wind bends their tips together while the base stays planted. Light and shadow give the narrow edges a different colour from the broad faces."
+        },
+        {
+          "heading": "Across the slope"
+        },
+        {
+          "body": "At greater distances individual blades give way to larger shapes. Grass colonies vary the density and colour across the hillside, keeping the meadow legible after the fine blades disappear."
+        }
+      ],
+      "keywords": "NEREA / SURFACE STUDY"
+    },
+    {
+      "title": "Thousands of tufts, one blade mesh",
+      "notes": [
+        {
+          "body": "The GPU filters potential roots and reuses a single mesh. It can change the number of triangles drawn for each tuft without generating a new plant or reshuffling the meadow."
+        },
+        {
+          "body": "128 GPU threads per group test the candidate roots."
+        },
+        {
+          "body": "A prefix sum gives each retained root a stable index."
+        },
+        {
+          "body": "Write the first 8,192 eligible roots in their original order."
+        },
+        {
+          "body": "Read the count on the GPU and instance the same tuft."
+        },
+        {
+          "heading": "The first 12 triangles"
+        },
+        {
+          "body": "The middle band retains the opening 12 triangles. The near draw can add a portion of the remaining 60. The root plots illustrate how a shorter draw still covers the tuft."
+        },
+        {
+          "heading": "Adaptive cost"
+        },
+        {
+          "body": "With dense grass and adaptive control enabled, the engine can respond to timing below 22 m clearance. Cruise LOD and the matched profile bypass this feedback."
+        }
+      ],
+      "keywords": "MARK RANK COMPACT DRAW PRESET REACH BLADES TARGET TIME Performance 5.8 m 24 1.00 ms Balanced 9 m 48 1.65 ms Ultra 11 m 48 2.35 ms Cinematic 13 m 48 3.50 ms BLADE ROOTS / SAME PLACEMENT SEED 12 ROOTS 24 ROOTS 48 ROOTS"
+    },
+    {
+      "title": "Life along the flight path",
+      "notes": [
+        {
+          "body": "On the ground, the focus shifts from terrain to behaviour. A wolf has room to range across a ridge. A rabbit stays close to its hollow. Mallards and trout share a river bend."
+        },
+        {
+          "heading": "From profile to encounter"
+        },
+        {
+          "body": "The figures show default group sizes. Behaviour varies by species. A wolf has a 29 m roaming radius, compared with 9 m for a rabbit."
+        },
+        {
+          "heading": "Where to look"
+        },
+        {
+          "body": "Seven familiar animals have field locations. The last three portraits show additional studio creatures. The wildlife viewer lets you inspect individual models."
+        }
+      ],
+      "keywords": "TAIGA / 5 MEADOW / 36 PRAIRIE / 3 WOODLAND / 2 STEPPE / 12 RIVER / 9 RIVER / 18 STUDIO / 1 STUDIO / 1 STUDIO / 1 Wolf Deer Fox Bear Rabbit Mallard Trout Veyrak Korradon Lyrath"
+    },
+    {
+      "title": "From radiance to a finished frame",
+      "notes": [
+        {
+          "body": "Bright clouds, a dark canopy and a distant ocean share one image. The renderer keeps their light in a high dynamic range buffer while it resolves edges and estimates exposure."
+        },
+        {
+          "body": "Store HDR colour in RGBA16F and keep a depth image."
+        },
+        {
+          "body": "Accumulate temporal samples or use spatial smoothing."
+        },
+        {
+          "body": "Resolve clouds and haze at compatible depths."
+        },
+        {
+          "body": "Filter highlights at ¼ and 1/12 scale."
+        },
+        {
+          "body": "Meter exposure, combine layers and map to display."
+        },
+        {
+          "body": "Each pair balances around the pixel centre. Temporal anti-aliasing (TAA) samples one offset per frame. A camera cut can interrupt the sequence and reset its history."
+        },
+        {
+          "body": "Zero history disables jitter, rejection and foliage AA."
+        }
+      ],
+      "keywords": "01 SCENE 02 EDGES 03 AIR 04 BLOOM 05 OUTPUT SUBPIXEL SAMPLING / ONE PIXEL ENLARGED 4 POSITIONS 8 POSITIONS 16 POSITIONS CONTROL AVAILABLE SETTINGS Edge mode Off, FXAA or TAA Jitter Off, 4, 8 or 16 positions History weight 0–95% / initial 87% Rejection 0–100% / initial 60% Foliage and water Separate switches Cockpit scale Native, 125%, 150% or 200% Anisotropy Off, 2×, 4×, 8× or 16×"
+    },
+    {
+      "title": "Three ways to cross the valley",
+      "notes": [
+        {
+          "body": "The same chart supports a cockpit view, a rider leaning into a turn and a walker close enough to see the grass bend. Changing the mode changes the cues that convey speed."
+        },
+        {
+          "heading": "Fly"
+        },
+        {
+          "body": "The cockpit stays fixed in view while the terrain moves beneath it. The separate cockpit scale targets hard edges close to the eye."
+        },
+        {
+          "heading": "Ride"
+        },
+        {
+          "body": "The cycling module reads the terrain height under the route. Five poses cover tops, hoods, drops, climbing and sprinting."
+        },
+        {
+          "heading": "Walk"
+        },
+        {
+          "body": "WASD moves the observer. Drag to look around, use Space to jump and press B to ride. At eye level, contact shadows and ground texture carry the sense of motion."
+        },
+        {
+          "body": "Audio starts on the first interaction, so loading the world can proceed before the sound system starts."
+        }
+      ],
+      "keywords": "01 / FLIGHT 02 / RIDE 03 / WALK SOUND MIX / MASTER + MUSIC + AMBIENCE + EFFECTS + VOICE"
+    },
+    {
+      "title": "Where the frame time went",
+      "notes": [
+        {
+          "body": "The recorded benchmark followed 2,810 poses over 56.81 seconds at 1,920 × 1,080. Both presets averaged close to 60 fps. Each also recorded four waits for terrain."
+        },
+        {
+          "heading": "Read the tail"
+        },
+        {
+          "body": "P99 is the time within which 99% of frames completed. Both runs stayed below the 25 ms P99 target, but neither met the zero-wait target or the 59.9 fps threshold."
+        },
+        {
+          "heading": "Repeat before drawing conclusions"
+        },
+        {
+          "body": "GPU time covers the timed terrain renderer passes. This historical capture predates the latest vegetation changes. Use F8 to reach the flight tools and repeat the route on the target device."
+        }
+      ],
+      "keywords": "PRESET FPS GPU MEAN CPU MEAN P95 P99 WORKER BUSY WAITS High 59.824 8.26 ms 2.62 ms 16.8 ms 16.8 ms 56.7% 4 Cinematic 59.888 9.12 ms 2.94 ms 16.8 ms 16.9 ms 60.8% 4 MEAN GPU TIME BY RENDER PASS / MILLISECONDS TERRAIN PLANTS + SKY CLOUDS COMPOSITE OTHER High 2.28 2.05 1.41 0.89 1.63 Cinematic 3.00 2.07 1.44 1.07 1.53"
+    },
+    {
+      "title": "Open the world",
+      "notes": [
+        {
+          "body": "Select a scene to inspect it in AETHER. Start in Mountain Valley, compare the summit view, then look for the same lighting and visibility rules along the river."
+        },
+        {
+          "heading": "Image and data notes"
+        },
+        {
+          "body": "Mountain Valley and the biome plates use the engine’s WebGPU renderer. The flight comparisons and field portraits come from AETHER recordings and assets. Map elevations are model samples. Root plots and orbital diagrams use independent scales."
+        },
+        {
+          "heading": "Reproducing the tests"
+        },
+        {
+          "body": "The repository includes crown fitting, branch attachment, worker load and GPU edge tests. The live scenes may open a newer build."
+        }
+      ],
+      "keywords": "MOUNTAIN VALLEY SUMMITS RIVERBANK ORBIT AND FLIGHT SOURCE MAP / SELECT A ROW Universe stellar, bodies, profiles, geomorph 06 Flight flight-runtime, explore, terrain-layout 13 Terrain land, stream, pages, terrain-morph 16 Materials soil, surface, valley-materials, detail 25 Light and air ocean, atmosphere, cloud-history 28 Living world botany, crown-atlas, meadow, wildlife-world 31 Image quality temporal, aa-controls, audit-panel 41 VIEW SOURCE SNAPSHOT ON GITHUB"
+    },
+    {
+      "title": "Back on the track",
+      "notes": [
+        {
+          "body": "Follow the wheel marks towards the trees. The ridge that guided the descent is still there, just beyond the next rise."
+        }
+      ],
+      "keywords": "Maxwell Pierce OPEN MOUNTAIN VALLEY"
+    }
+  ],
+  "motion": [
+    {
+      "title": "Motion Control & Physics",
+      "notes": [],
+      "keywords": "NEREA / MOUNTAIN VALLEY PERSONAL ENGINE PROJECT WEBGPU / C++ / WEBASSEMBLY UNIFIED PLANET • BUILD 175 From a woodland footstep to a two-handed climb Maxwell Pierce"
+    },
+    {
+      "title": "Field index",
+      "notes": [
+        {
+          "body": "Follow Mira through the woods and over the ridge, or go straight to the parkour tests in Character Studio."
+        }
+      ],
+      "keywords": "03 Mountain Valley Read the woodland scene 04 Motion control Input, collision and time 06 The human stride Motion capture and gait 09 Ground contact Terrain, boots and grass 12 Ridge climb Grade, hand support and pace 17 Jump and camera Flight and a clear view 20 Parkour The course and its planner 24 Ledges and grips Mantles, ladders and bars 28 Gravity and falls Timing and impact 31 Field notes Checks, controls and credits THE REFERENCE CHARACTER Mira AetherHuman.1 / 163 joints / Nerea"
+    },
+    {
+      "title": "The woodland approach",
+      "notes": [
+        {
+          "heading": "01 Watch the stride"
+        },
+        {
+          "body": "Hold W and watch when Mira’s left foot returns to the ground. The distance she actually covers sets the rhythm, even when a rock cuts a step short."
+        },
+        {
+          "heading": "02 Follow the grass"
+        },
+        {
+          "body": "Look at the stems beside her boots. The grass responds along her path. Swinging the camera past a flower should leave that flower standing."
+        },
+        {
+          "heading": "03 Pass a trunk"
+        },
+        {
+          "body": "Turn beside a tree. The controller can slide Mira along the bark while the camera swings to one side to keep her shoulders in view."
+        }
+      ],
+      "keywords": "ENGINE TECH PREVIEW / ON FOOT 1 2 3"
+    },
+    {
+      "title": "What moves Mira forward?",
+      "notes": [
+        {
+          "body": "A held key asks for speed. The terrain decides how far Mira travels. Only then can the animation decide how much of a step to show."
+        },
+        {
+          "heading": "A blocked step"
+        },
+        {
+          "body": "Press against a solid obstacle. Once forward travel stops, the stride stops advancing. If Mira slides sideways, that accepted motion still counts."
+        },
+        {
+          "heading": "Where the pose goes"
+        },
+        {
+          "body": "The renderer sends the same posed mesh to the colour and shadow passes. It also transforms heel and toe positions for contact shading."
+        }
+      ],
+      "keywords": "ONE TICK ON THE WOODLAND PATH 01 Request Scale the input by slope and gait before accelerating. 02 Resolve Slide past trunks, sweep the terrain and read back the new position. 03 Measure Divide the accepted horizontal distance by the current stride length. 04 Pose Blend the captured cycles, solve the contacts and skin the mesh."
+    },
+    {
+      "title": "One clock for motion, another for drawing",
+      "notes": [
+        {
+          "body": "The physics clock advances in steps of 1/120 second. A display can draw several pictures between ticks or wait while several ticks finish."
+        },
+        {
+          "heading": "At 30 Hz"
+        },
+        {
+          "body": "Four physics steps fit into each display interval. The controller resolves movement at each step, even though the viewer sees one picture."
+        },
+        {
+          "heading": "At 240 Hz"
+        },
+        {
+          "body": "The clock keeps a fractional remainder. Mira’s position and joint pose use the same fraction between the two latest simulation states."
+        },
+        {
+          "heading": "After a stall"
+        },
+        {
+          "body": "The clock accepts up to 0.20 seconds per update. A 350 ms stall advances 24 ticks and records 150 ms as dropped time."
+        }
+      ],
+      "keywords": "THE SAME 33.3 MILLISECONDS / STEADY DISPLAY INTERVALS 0.0 ms 8.3 ms 16.7 ms 25.0 ms 33.3 ms SOLID MARKS FALL ON A TICK. OPEN CIRCLES LIE HALFWAY BETWEEN TICKS. Physics 30 Hz 60 Hz 240 Hz"
+    },
+    {
+      "title": "A stride begins and ends on the same foot",
+      "notes": [
+        {
+          "body": "The left heel returns after 130 ticks. Halfway through, the right foot takes its turn. Aligning the cycles here gives the engine a common point for blending."
+        },
+        {
+          "heading": "Why those numbers agree"
+        },
+        {
+          "body": "Mira’s scale is 0.911. Her 1.59 m reference stride becomes 1.449 m. Dividing by 130/120 seconds gives 1.337 m/s."
+        },
+        {
+          "heading": "Why the distance matters"
+        },
+        {
+          "body": "The phase advances by distance divided by stride length. One 0.72 m move at this pace covers roughly half the cycle, regardless of display rate."
+        }
+      ],
+      "keywords": "MIRA / ONE LEFT-TO-LEFT CYCLE / POSED SIDE VIEWS 0% 12.5% 25% 37.5% 50% 62.5% 75% 87.5% 1.45 m FULL STRIDE 1.083 s 130 TICKS AT 120 HZ 1.34 m/s LEVEL WALKING SPEED 111 STEPS PER MINUTE"
+    },
+    {
+      "title": "Three recordings share one phase",
+      "notes": [
+        {
+          "body": "The capture bake puts the same foot down at phase zero in each recording. The controller can then move between a walk, a run and an uphill step without restarting."
+        },
+        {
+          "heading": "Align the feet"
+        },
+        {
+          "body": "Map the three contact frames to the start, middle and end of one cycle. Shift the run by half a cycle to put the left foot first."
+        },
+        {
+          "heading": "Preserve the gesture"
+        },
+        {
+          "body": "Keep hip sway, torso rotation, arm direction and ankle travel relative to leg length. Let the controller supply forward travel."
+        },
+        {
+          "heading": "Join the ends"
+        },
+        {
+          "body": "Remove end-to-start drift and smooth across the seam. Store 32 samples and interpolate through the wrap using four neighbours."
+        },
+        {
+          "body": "A separate jump recording, CMU 16_05, supplies torso and arm motion for the parkour hurdle. The hand placements on the ridge are computed from the terrain."
+        }
+      ],
+      "keywords": "CYCLE CMU TRIAL CONTACT FRAMES INTERVAL Walk 07_01 58 / 123 / 188 130 ticks Run 09_01 41 / 85 / 129 88 ticks Uphill 74_18 151 / 194 / 238 87 ticks MATCHED PHASE / 37.5% FROM SOURCE FRAMES TO A REPEATABLE MOTION"
+    },
+    {
+      "title": "When a walk becomes a run",
+      "notes": [
+        {
+          "body": "In a walk, one boot stays close to the floor as the other swings. Running shortens the support phase enough for both boots to clear the ground."
+        },
+        {
+          "heading": "Read the overlap"
+        },
+        {
+          "body": "The two blue bars overlap briefly at each transfer. During the middle of stance, the foot moves back relative to the hips as the body moves forward."
+        },
+        {
+          "heading": "Read the gap"
+        },
+        {
+          "body": "The bars show target timing. In 240 samples per gait, both boots cleared the ground by more than 1 cm in 102 sprint samples and in zero walking samples."
+        }
+      ],
+      "keywords": "WALK / 55.5% STANCE PER FOOT Left Right 0% 50% 100% RUN / 18% STANCE PER FOOT Left Right 0% 50% 100%"
+    },
+    {
+      "title": "A square of ground moves with the walker",
+      "notes": [
+        {
+          "body": "A 13 by 13 grid stores nearby heights. Its samples stay fixed to the local map until Mira moves far enough to expose another row or column."
+        },
+        {
+          "heading": "169 stored heights"
+        },
+        {
+          "body": "Samples are 22 cm apart. The grid spans twelve intervals along each axis. A one-cell shift along one axis reuses 156 heights and reads 13 new ones."
+        },
+        {
+          "heading": "Between the samples"
+        },
+        {
+          "body": "The probe interpolates the four surrounding heights. It stores them relative to a nearby elevation so the small differences under a boot retain precision."
+        },
+        {
+          "heading": "A step or a cliff?"
+        },
+        {
+          "body": "The gradient compares both sides of the centre. If the two sides disagree sharply, the estimate fades. A single high edge should not trigger a climbing pose."
+        }
+      ],
+      "keywords": "RIDGE SAMPLE / LOCAL HEIGHT FIELD 2.64 m along each grid axis AMBER / ONE NEW COLUMN"
+    },
+    {
+      "title": "How the sole finds the surface",
+      "notes": [
+        {
+          "body": "An ankle can sit above the ground while the toe still cuts through it. Mira’s solver checks the rotated boot, then makes room for both legs before bending either knee."
+        },
+        {
+          "body": "The amber ring marks the lowest sampled point of the left sole on level ground. As the boot rolls, the point of support moves towards the toe."
+        },
+        {
+          "heading": "From 776 points to 92"
+        },
+        {
+          "body": "For Mira, the engine tests the sole vertices at several pitch and bank angles. The 92 distinct extreme points it keeps cover both boots."
+        },
+        {
+          "heading": "Solve from the hips down"
+        },
+        {
+          "body": "The highest required clearance sets each ankle target. The pelvis lowers to keep both targets reachable. A two-bone solve bends the knee without stretching the leg."
+        }
+      ],
+      "keywords": "HEEL STRIKE MID-STANCE TOE-OFF SOLVED POSE"
+    },
+    {
+      "title": "The grass follows the walker",
+      "notes": [
+        {
+          "body": "Rotate the view while Mira stands still. Only her body and boots should disturb the meadow. The lens can cross the same strip of flowers without flattening it."
+        },
+        {
+          "heading": "A continuous stroke"
+        },
+        {
+          "body": "The grass shader receives the segment between actor positions, with a 47 cm walking radius. A relocation over 8 m resets the stroke so a teleport cannot draw a trail."
+        },
+        {
+          "heading": "A separate footprint"
+        },
+        {
+          "body": "Heel and toe landmarks drive local contact shading. During a jump, the broader grass response fades as height above the ground increases."
+        }
+      ],
+      "keywords": "PLAN VIEW / ONE MOVEMENT UPDATE 0.47 m PREVIOUS CURRENT LENS PATH"
+    },
+    {
+      "title": "The climb starts before the hands touch",
+      "notes": [
+        {
+          "heading": "Watch the legs"
+        },
+        {
+          "body": "As the grade increases, each step covers less horizontal distance. Mira bends her knees and lowers her hips so the uphill boot can reach higher ground."
+        },
+        {
+          "heading": "Watch the hands"
+        },
+        {
+          "body": "The elbows move out and the fingers turn uphill as the surface comes within reach. At the crest the hands release, and the same stride continues into the trees."
+        }
+      ],
+      "keywords": "SEE THE RIDGE TRACE"
+    },
+    {
+      "title": "Which way does the ground rise?",
+      "notes": [
+        {
+          "body": "A hillside can be steep even when Mira is walking across it. The controller measures the slope in two directions and uses the direction of travel to decide what to do."
+        },
+        {
+          "heading": "Grade and bank"
+        },
+        {
+          "body": "Grade is rise per metre forward. Bank is rise per metre sideways. Probes 44 cm ahead and behind estimate grade. A second pair across the body measures bank."
+        },
+        {
+          "heading": "Why a traverse differs"
+        },
+        {
+          "body": "Both components shorten a step. Only a positive forward grade drives the hand-support blend. On a descent, the solver draws in the leading boot and checks its clearance."
+        }
+      ],
+      "keywords": "UP THE SLOPE Forward grade +0.32 ALONG A CONTOUR Forward grade 0.00 DOWN THE SLOPE Forward grade −0.65"
+    },
+    {
+      "title": "When does a palm take weight?",
+      "notes": [
+        {
+          "body": "The uphill recording supplies the rhythm. The ground beneath each hand determines whether Mira can turn a swinging arm into a brace."
+        },
+        {
+          "heading": "Read the curve"
+        },
+        {
+          "body": "At grade 0.53 the blend begins. At 0.77 it is halfway on. It reaches full weight at 1.01, just over 45 degrees. Side slope alone cannot trigger it."
+        },
+        {
+          "heading": "Find a hold"
+        },
+        {
+          "body": "The target alternates with the opposite foot. The solver samples ahead, tests shoulder reach and fades the brace if the surface is too low or too far away."
+        },
+        {
+          "heading": "Turn the palm"
+        },
+        {
+          "body": "Two more pairs of height samples estimate the local plane. The wrist turns the fingers uphill and the thumb inward. At rest, both hands can settle."
+        }
+      ],
+      "keywords": "REQUESTED HAND SUPPORT / % 0 50 100 0 0.53 1.01 1.4 28° 45° GRADE / RISE PER METRE"
+    },
+    {
+      "title": "Twenty-four seconds on the ridge",
+      "notes": [
+        {
+          "body": "One continuous W input takes Mira from grass onto the steep face and back to walking. The speed curve shows how much horizontal ground she covers each second."
+        },
+        {
+          "body": "At 7 seconds, Mira’s cadence is about 87 steps per minute. At 20 seconds, her grade has fallen to 0.17 and her pace has recovered to 1.16 m/s, or about 105 steps per minute. She never switches to a run."
+        }
+      ],
+      "keywords": "FORWARD GRADE FULL SUPPORT REQUESTED ABOVE 1.01 0.0 0.5 1.0 1.5 HORIZONTAL SPEED / M/S 0.0 0.4 0.8 1.2 0 4 8 12 16 20 24 TIME / SECONDS 7 S / GRADE 1.34 / 0.44 M/S 20 S / GRADE 0.17 / 1.16 M/S"
+    },
+    {
+      "title": "Why Mira walks out of the climb",
+      "notes": [
+        {
+          "body": "At the crest, her boots need the new ground angle immediately. Restoring her full travel speed just as quickly would make the first short steps look hurried."
+        },
+        {
+          "heading": "Keep the steeper value"
+        },
+        {
+          "body": "The speed limit responds quickly to a steeper slope. When the slope relaxes, the old value decays towards it with a time constant of about 0.47 seconds."
+        },
+        {
+          "heading": "Bring running back gradually"
+        },
+        {
+          "body": "At 19 seconds the slope magnitude is 0.43, but the pace calculation still uses 0.59. Holding Shift raises the speed request progressively as the surface levels out."
+        }
+      ],
+      "keywords": "17.67 s / Still climbing 19.23 s / Hands released 20.90 s / Walking again CURRENT SLOPE SLOPE USED FOR PACE 0.0 0.4 0.8 1.2 16 17 18 19 20 21 22 TIME / SECONDS"
+    },
+    {
+      "title": "Leaving the ground",
+      "notes": [
+        {
+          "body": "A small downward step keeps the body attached to the path. A drop greater than 32 cm starts a fall. A jump gives the body an upward speed before gravity pulls it back."
+        },
+        {
+          "heading": "Launch"
+        },
+        {
+          "body": "Nerea’s gravity is 2.54 m/s². Space sets an upward speed of about 2.14 m/s. Over flat ground, the apex comes 0.84 seconds later."
+        },
+        {
+          "heading": "Coast"
+        },
+        {
+          "body": "The body continues moving horizontally. The grounded stride stops counting distance. A running pose blends in as the body leaves the floor."
+        },
+        {
+          "heading": "Touch down"
+        },
+        {
+          "body": "A higher landing shortens the flight. Downward speed sets the crouch weight. The solver rechecks the boots after blending to catch a toe below the surface."
+        }
+      ],
+      "keywords": "A JUMP ON NEREA / HEIGHT IN METRES 0.0 0.3 0.6 0.9 0 0.42 0.84 1.26 1.68 0.90 m TIME / SECONDS"
+    },
+    {
+      "title": "A camera with its own motion",
+      "notes": [
+        {
+          "body": "A foot should follow a stone closely. A camera that copied every rise of the pelvis would shake. The exterior views follow the interpolated body on their own time scales."
+        },
+        {
+          "heading": "A stable target"
+        },
+        {
+          "body": "The camera aims near the chest, 1.09 times the rig scale above the origin. Separate springs smooth the pivot, orbit, lift and distance. Yaw takes the shortest path across north."
+        },
+        {
+          "heading": "Space for the lens"
+        },
+        {
+          "body": "Sixteen samples check the path to the lens. A hard obstruction shortens the arm immediately. When the path clears, the arm eases back. In tight spaces, the view rises."
+        }
+      ],
+      "keywords": "Follow / 3.26 m behind Front-facing / 2.72 m ahead Rear Front 3.26 M 2.72 M"
+    },
+    {
+      "title": "Turning beside a tree",
+      "notes": [
+        {
+          "body": "In this front-facing pass, the lens starts to turn while the trunk is still on the right. Mira can slide along the trunk without forcing the camera to copy her path."
+        },
+        {
+          "heading": "The body slides"
+        },
+        {
+          "body": "The walker removes the part of each step that would push the shoulder farther into the trunk. The part parallel to the bark remains."
+        },
+        {
+          "heading": "The view swings aside"
+        },
+        {
+          "body": "The camera estimates the crossing and keeps the chosen shoulder as the trunk passes. Its extra yaw reaches about 52° at frame 150. Branches can still cross the view."
+        }
+      ],
+      "keywords": "139 / Approach 150 / Turn the view 169 / Ease back EXTRA CAMERA YAW / DEGREES 0 20 40 60 130 140 150 160 170 177 FRAME"
+    },
+    {
+      "title": "The parkour laboratory",
+      "notes": [
+        {
+          "body": "Pause at the wall and scrub backwards. The wrist should return to the same point on the lip each time."
+        },
+        {
+          "heading": "What the lane isolates"
+        },
+        {
+          "body": "A straight runway removes uncertainty about the route. The same rail, vault and wall let you compare a different body, gravity setting or contact point."
+        },
+        {
+          "heading": "What changes outdoors"
+        },
+        {
+          "body": "On Nerea, the player picks a direction and the terrain controls travel. Here the course supplies the path, making it possible to revisit one instant in a jump."
+        }
+      ],
+      "keywords": "OPEN THE PLAYGROUND"
+    },
+    {
+      "title": "Nine seconds down the standard lane",
+      "notes": [
+        {
+          "body": "Read the lane from left to right. The outlines come from the posed Mira mesh. Their spacing follows the course coordinates, so the gap between poses varies."
+        },
+        {
+          "heading": "03 m Jump"
+        },
+        {
+          "body": "The approach carries Mira at 3 m/s. She clears the low rail near one second, then plants the leading boot before the next approach."
+        },
+        {
+          "heading": "07 m Vault"
+        },
+        {
+          "body": "Her hands briefly meet the top of a 28 cm deep block. The shoulders move ahead as the feet tuck and swing through."
+        },
+        {
+          "heading": "11–15 m Wall"
+        },
+        {
+          "body": "The route holds her near the wall as she pulls up. After standing, she crosses four metres of deck, leaves the edge and lands."
+        }
+      ],
+      "keywords": "01 / STANDARD / FIXED CAMERA ELEVATION 0 m 3 m 7 m 11 m 15 m 20 m Rail / 0.475 m Vault / 0.84 m Wall / 2.21 m Landing"
+    },
+    {
+      "title": "The instant a hand becomes an anchor",
+      "notes": [
+        {
+          "body": "On the rail, Mira can swing both arms. At the vault she has only a brief window to place her hands and move her body beyond them."
+        },
+        {
+          "heading": "Place the wrists first"
+        },
+        {
+          "body": "The vault target lies 29 cm to either side of the centreline. A timed blend guides the hands in, keeps them near the top and releases them as the torso passes."
+        },
+        {
+          "heading": "Bend around the obstacle"
+        },
+        {
+          "body": "The arm solver chooses an elbow direction using the limb lengths, the torso and nearby boxes. That lets the same anchor work for two different rigs."
+        }
+      ],
+      "keywords": "Mira / Jump / 1.00 s Mira / Vault / 2.31 s Rowan / Vault / 2.35 s VAULT WRIST TARGET / SIDE VIEW WRIST 6 cm before centre 4.5 cm above VAULT"
+    },
+    {
+      "title": "Which obstacle can the runner clear?",
+      "notes": [
+        {
+          "body": "Layout 05 builds a straight sequence of boxes when you select Shuffle. A worker sorts the boxes by distance and asks the C++ classifier which actions fit. A blocked exit can still cancel a valid action."
+        },
+        {
+          "body": "Each box needs at least 38 cm of width on each side of the running line. Its height and depth must both be positive."
+        },
+        {
+          "heading": "A gap in the ranges"
+        },
+        {
+          "body": "A 65 cm barrier is too high for the jump rule and too low for the vault rule. The controller stops. It has no action for that shape."
+        },
+        {
+          "heading": "Room to land"
+        },
+        {
+          "body": "The planner reserves 2.25 m beyond the centre of a hurdle or vault, and 4.9 m beyond a tall platform. It rejects a conflict in that space."
+        },
+        {
+          "heading": "A bounded problem"
+        },
+        {
+          "body": "This scanner expects a straight runway and upright boxes. Ladders, curved bars and freely approached ledges each use their own rules."
+        }
+      ],
+      "keywords": "ACTION TOP ABOVE FLOOR DEPTH Jump Up to 0.59 m Up to 0.22 m Vault 0.70 to 0.96 m 0.20 to 0.40 m Climb 1.97 m to reach At least 3.90 m 06 / Stop before the 3.60 m wall"
+    },
+    {
+      "title": "A ledge can be approached from an angle",
+      "notes": [
+        {
+          "body": "Layout 12 asks a different question from the timed wall. Given a body and a nearby ledge, can the character reach the lip and stand safely on top?"
+        },
+        {
+          "heading": "Face the lip"
+        },
+        {
+          "body": "The planner selects a face on each nearby box. It measures the gap, sideways offset and incoming velocity relative to the inward normal."
+        },
+        {
+          "heading": "Check the exit"
+        },
+        {
+          "body": "A swept box covers the trailing heel, climb and standing position. A ceiling or railing can block the move even if the ledge itself is climbable."
+        },
+        {
+          "heading": "Keep the plan"
+        },
+        {
+          "body": "Choose the best clear candidate and retain it through the climb. The solver uses a local frame, so the same motion can face a rotated platform."
+        }
+      ],
+      "keywords": "12 / Adaptive ledge / Mira at the lip PLAN VIEW / CLEAR APPROACH AND EXIT TOP LIP FEET SWEEP"
+    },
+    {
+      "title": "From fingertips to a planted boot",
+      "notes": [
+        {
+          "body": "On the 1.88 m ledge, the hands establish support before the leading foot crosses the lip. The pelvis then moves over that boot while the other leg clears the edge."
+        },
+        {
+          "heading": "Try the 2.04 m preset"
+        },
+        {
+          "body": "Mira’s computed reach is about 2.02 m. Rowan’s is about 2.21 m. With the same approach, this preset separates the two rigs. At 2.60 m both fail the reach test."
+        },
+        {
+          "heading": "Why the timed wall differs"
+        },
+        {
+          "body": "The standard lane gives Mira a run-up to a 2.21 m wall. The adaptive test starts 59 cm from the lip and uses a separate reach rule."
+        }
+      ],
+      "keywords": "0.54 s / Approach 1.12 s / Grip 1.74 s / Transfer 2.29 s / Stand HOW HIGH CAN EACH RIG REACH? Mira 2.02 m Rowan 2.21 m 1.50 1.88 2.04 2.60 AMBER / HEIGHT PRESETS IN METRES"
+    },
+    {
+      "title": "Climbing one rung at a time",
+      "notes": [
+        {
+          "body": "A hand and the opposite boot stay supported while the other pair travels. The ladder can tilt or curve because each rung supplies a position and a local angle."
+        },
+        {
+          "heading": "Change the spacing"
+        },
+        {
+          "body": "Select 24, 28 or 32 cm. The engine uses crouched hip height and neck position to choose a rung offset for the hands."
+        },
+        {
+          "heading": "Clear the next rung"
+        },
+        {
+          "body": "The moving boot rises and draws back before it settles. A gently eased transfer slows each end of the move, keeping the planted pair still."
+        },
+        {
+          "heading": "Reverse the movement"
+        },
+        {
+          "body": "The vertical course uses nine transfers up, a hold and a descent. At Earth gravity, one transfer occupies 0.68 seconds of the 14.84-second cycle."
+        }
+      ],
+      "keywords": "04 / Vertical 08 / Inclined by 24° 09 / Curved"
+    },
+    {
+      "title": "Crossing the overhead bars",
+      "notes": [
+        {
+          "body": "The hand that bears weight changes on every transfer. On a curved set of bars, choosing the next grip also changes the height the body must reach."
+        },
+        {
+          "heading": "Ten rungs, nine gaps"
+        },
+        {
+          "body": "The horizontal bars sit 2.47 m high and 34 cm apart. The fixed hand anchors one rung as the other moves past it. The torso follows the midpoint between the two targets."
+        },
+        {
+          "heading": "What the test measures"
+        },
+        {
+          "body": "Until release, the check compares the better-aligned wrist to a target 51 mm below its nearest bar. The peak error across six rig and gravity combinations was 1.65 mm."
+        }
+      ],
+      "keywords": "07 / Level 10 / Inclined by 11° 11 / Arched LEVEL BARS / GRIP SEQUENCE 1 2 3 4 5 6 7 8 9 10 5 HELD 4 TO 6 / FREE HAND"
+    },
+    {
+      "title": "A longer fall and a quicker pull-up",
+      "notes": [
+        {
+          "body": "Change gravity in Character Studio and keep the same obstacles. The airborne interval lengthens under weaker gravity. The timed pull-up gets shorter because the effort model reduces the load."
+        },
+        {
+          "heading": "Nerea 2.54 1.700 s 1.267 s"
+        },
+        {
+          "body": "Pull-up time covers the grip-to-stand interval between course marks 3.87 and 5.96."
+        },
+        {
+          "heading": "A calculated trajectory"
+        },
+        {
+          "body": "The runner leaves the platform at 0.86 m/s upward. After t seconds, height in metres is 2.21 + 0.86t − ½gt², where g is gravity. Flight ends when height reaches zero."
+        },
+        {
+          "heading": "An animation choice"
+        },
+        {
+          "body": "The studio changes the rate of each phase while keeping contacts at their course positions. The grip-to-stand values come from integrating that rate. They describe the animation model."
+        }
+      ],
+      "keywords": "HEIGHT ABOVE THE RUNWAY / METRES 0 1 2 3 0 1 2 3 4 5 6 FLIGHT TIME / SECONDS GRAVITY AND TIMING WORLD FLIGHT PULL-UP m/s² Selene 0.39 6.203 s 1.198 s Earth 9.81 0.765 s 2.090 s"
+    },
+    {
+      "title": "When the hands let go",
+      "notes": [
+        {
+          "body": "Press Test fall while Mira holds a rung. The studio takes her pose at that instant and replaces the climbing targets with a set of connected masses."
+        },
+        {
+          "heading": "Give the fall a starting direction"
+        },
+        {
+          "body": "The test sets a launch velocity and applies a small impulse at the neck. On a ladder the push is away from the rungs. The pose comes from the climb, but the launch is scripted."
+        },
+        {
+          "heading": "Keep the limbs connected"
+        },
+        {
+          "body": "The solver corrects link lengths according to inverse mass. A light wrist moves farther than a heavy torso under the same correction. Linked neighbours can overlap. Other spheres collide with each other, the floor and the lane boxes."
+        },
+        {
+          "heading": "Turn positions back into a pose"
+        },
+        {
+          "body": "The hips, neck and shoulders define the torso axes. In that frame, the solver limits the direction and bend of each knee and elbow. The visible rig blends towards the result over the first 0.24 seconds."
+        }
+      ],
+      "keywords": "MIRA / COLLISION MODEL AT RELEASE HEAD HIPS FOOT 16 SPHERES 33 DISTANCE LINKS"
+    },
+    {
+      "title": "A fall from the top of the ladder",
+      "notes": [
+        {
+          "body": "Set the rungs 28 cm apart and release Mira at 48% of the vertical course. The camera follows her down. The heights below locate her hips relative to the runway."
+        },
+        {
+          "heading": "Before impact"
+        },
+        {
+          "body": "The world advances at 120 Hz. Fast or small bodies can split one tick into as many as 16 substeps. Each substep gets four passes to resolve constraints and contacts."
+        },
+        {
+          "heading": "At the floor"
+        },
+        {
+          "body": "The legs touch down while the upper body keeps moving. The torso tips back. By 1.30 seconds the hip joint sits about 25 cm above the runway."
+        },
+        {
+          "heading": "Replay the release"
+        },
+        {
+          "body": "Select Resume course to return to the point where the test began. Move the timeline a little earlier and try again. A different grip changes the pose that starts the fall."
+        }
+      ],
+      "keywords": "Hold / 0.00 s 3.02 m 0.27 s 2.70 m 0.54 s 1.68 m 0.80 s 0.75 m 1.30 s 0.25 m"
+    },
+    {
+      "title": "What the tests measure",
+      "notes": [
+        {
+          "body": "These are the largest errors, displacements and screen coordinates measured in the build 175 motion checks."
+        },
+        {
+          "heading": "60 accepted climbs"
+        },
+        {
+          "body": "The ledge test sampled 10,337 frames across both rigs and three gravity settings. It checks the grip and the planted foot during separate parts of each climb. The reach and release phases are outside those windows."
+        },
+        {
+          "heading": "42 route and view pairs"
+        },
+        {
+          "body": "The camera sweep tested 36,240 frames. A projected coordinate of zero lies on the centre line. A value of one reaches an edge. A branch can still hide a limb inside that frame."
+        },
+        {
+          "heading": "Display rates and routes"
+        },
+        {
+          "body": "Five display rates from 30 to 144 Hz gave the same walking state. At 2.24 m reach, the planner accepted four actions in 1,000 lanes. In 1,000 more, a wall stopped it after three."
+        }
+      ],
+      "keywords": "CHECK SAMPLE PEAK TEST LIMIT Ledge grip Wrist distance from target during the hold 6.11 mm Below 8 mm Leading boot Height and depth error while planted 0.146 mm Below 1 mm Overhead bars Closer wrist to the nearest grip target 1.65 mm Below 5 mm Camera travel Lens movement between sampled frames 0.346 m Below 0.36 m Camera framing Furthest projected head or foot coordinate 0.913 Frame edge at 1.0"
+    },
+    {
+      "title": "Try the routes",
+      "notes": [
+        {
+          "body": "Open the live scenes in a WebGPU browser with project access. The links follow the current build."
+        },
+        {
+          "body": "Use W, A, S and D to move. Hold Shift to run and press Space to jump. V cycles through first-person, follow and front views."
+        },
+        {
+          "body": "Hold W without steering. Watch the hands as the face steepens. After her hands lift, watch how gradually she returns to walking speed."
+        },
+        {
+          "body": "Pick Mira. Pause at Grab, then scrub through Pull-up. Under Performance, switch Gravity from Earth to Nerea. Replay the pull."
+        },
+        {
+          "body": "Set Earth gravity and a height of 2.04 m. At 1.20 seconds, Mira shows Outside reach and Rowan shows Grip. Try 2.60 m next."
+        },
+        {
+          "body": "Watch one wrist at a time. Pause near the highest bar and drag to rotate the view. Try Test fall at the next transfer."
+        }
+      ],
+      "keywords": "Character Studio / Performance / 01 Standard NEREA / ON FOOT WALK IN MOUNTAIN VALLEY START AT THE RIDGE STANDARD LANE ADAPTIVE LEDGE ARCHED BARS"
+    },
+    {
+      "title": "How the plates were made",
+      "notes": [
+        {
+          "body": "The woodland images and Studio sequences use the Unified Planet renderer. The diagrams use the engine’s posed mesh, joint positions and terrain samples."
+        },
+        {
+          "body": "Set the terrain anchor at longitude 2.638 and latitude −0.112 radians. Use terrain flags 4194293, vegetation at 100% and smart spacing. Start at the local coordinates below."
+        },
+        {
+          "body": "Advance at full forward input for 24 seconds with no sprint or steering. Record horizontal travel, grade and elevation on each of the 2,880 ticks."
+        },
+        {
+          "heading": "Motion capture"
+        },
+        {
+          "body": "CMU Graphics Lab trials 07_01, 09_01 and 74_18 use Bruce Hahne’s BVH conversion. Trial 16_05 supplies the jump. The database was created with funding from NSF EIA-0196217."
+        },
+        {
+          "heading": "Character and camera"
+        },
+        {
+          "body": "Mira and Rowan use MakeHuman core assets. Credits include the MakeHuman team, Manuel Bastioni, Jonas Hauquier and Thomas Larsson. Some plates use a special camera angle to show contact."
+        }
+      ],
+      "keywords": "Nerea / Mountain Valley / Reverse angle REPRODUCE THE RIDGE TRACE X / METRES Z / METRES YAW / RADIANS −148.166 −424.144 −2.27928 CMU MOTION DATABASE MAKEHUMAN ASSET TERMS"
+    },
+    {
+      "title": "Back among the trees",
+      "notes": [
+        {
+          "body": "Follow one boot from the grass to the rock. Watch the hands come down, then lift. The last part of the climb is the return to a walking pace."
+        }
+      ],
+      "keywords": "Maxwell Pierce WALK THE RIDGE"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+.reading { height: 100dvh; min-height: 0 }
+.reading .top { height: clamp(3.75rem, 8svh, 5rem) }
+.reading .brand { max-width: 9.5rem }
+.reader { display: flex; flex-direction: column; flex: 1; min-height: 0 }
+.viewport {
+  display: flex; flex: 1; margin: .75rem calc(.75rem - var(--margin));
+  overflow: auto; overscroll-behavior: contain;
+}
+.paper { position: relative; flex: none; aspect-ratio: 1.41429; margin: auto; background-color: #07121b }
+.paper canvas { display: block; width: 100%; height: auto }
+.paper a { position: absolute; z-index: 1 }
+.paper a:hover, .paper a:focus-visible { background: #64ebe21a; outline: 1px solid #64ebe2b8; outline-offset: 0 }
+.page-text {
+  position: absolute; inset: 0; overflow: clip; line-height: 1; transform-origin: 0 0;
+  text-size-adjust: none; -webkit-text-size-adjust: none;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+}
+.page-text :is(span, br) {
+  color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height, 0));
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(calc(1 / var(--min-font-size)));
+}
+.page-text ::selection { background: #64ebe250 }
+.toolbar, .turn, .tools { display: flex; align-items: center }
+.toolbar { border-top: 1px solid var(--rule); min-height: clamp(3.75rem, 8svh, 5rem) }
+.tools, .chapter { flex: 1 }
+.tools { justify-content: flex-end; gap: .35rem }
+.chapter { color: var(--note) }
+.turn { gap: 1.25rem }
+.turn input {
+  width: 2.2rem; height: 2rem; font: inherit; background: #122835; color: var(--cyan);
+  border: none; border-bottom: 1px solid #7fabad; text-align: center;
+}
+.busy { position: absolute; inset: 50% 0 auto; text-align: center; padding-inline: var(--margin); color: var(--body) }
+.busy a { color: var(--cyan); text-decoration: underline }
+@media (max-width: 880px) {
+  .chapter { display: none }
+}
+@media (max-width: 540px), (max-height: 480px) {
+  .turn { gap: .45rem }
+  .turn b { padding-inline: .33rem }
+  .reading { padding-inline: .65rem; --margin: .65rem }
+  .tools { gap: 0 }
+  .tools .fit { display: none }
+  .reading .top { margin-inline: .5rem; height: 3.25rem }
+  .reading .brand { max-width: 8rem }
+  .toolbar { min-height: 3.25rem }
+  .viewport { margin: .3rem -.45rem }
+}
+.prose { display: none }
+@media (max-width: 800px) and (orientation: portrait) {
+  .fitted { flex-direction: column }
+  .fitted .paper { margin: 0 auto }
+  .prose { display: block; padding: 1.65rem 5vw 2rem; color: var(--body) }
+  .prose .label { font-size: .79rem; color: var(--cyan) }
+  .prose h1 { font-size: 1.9rem; line-height: 1.12; color: var(--paper); margin: 1rem 0 }
+  .prose h2 { font-size: 1.2rem; color: var(--paper); margin-top: 1.3rem }
+  .prose p { margin: .55rem 0 1rem; line-height: 1.56; font-size: 1.0625rem }
+  .mobile-chapter { display: flex; align-items: center; gap: 1.2rem; padding-block: .75rem; border-bottom: 1px solid var(--rule) }
+}
