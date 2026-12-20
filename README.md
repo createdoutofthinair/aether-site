@@ -1,6 +1,23 @@
-# AETHER · Technical Field Guides
+# AETHER · 3D game engine
 
-A React and TypeScript single-page site for Maxwell Pierce’s two illustrated guides. Vite builds a static site with local fonts, engine imagery and the original interactive PDFs.
+The React, TypeScript and Vite site for AETHER, a browser 3D engine using C++, WebAssembly and WebGPU. The site presents Unified Planet build 175. Engine and Studio launches open the separate access-controlled preview in a new tab. No engine services or account are required to read the site.
+
+## Sections
+
+| Route | Contents |
+| --- | --- |
+| `#/overview` | Select a scene and launch Unified Planet |
+| `#/engine` | Eight engine systems with current boundaries, tests and guide links |
+| `#/studio` | Ten workspaces and test scenarios with instructions and expected observations |
+| `#/roadmap` | Current evidence and a two-week starting plan |
+| `#/roadmap/games` | Five release concepts, staffing assumptions and scope decisions |
+| `#/roadmap/engine/E04` | Physics and traversal in the twelve-part engine plan |
+| `#/roadmap/server/S03` | Prediction and reconciliation in the nine-part server plan |
+| `#/roadmap/capacity` | Editable snapshot bandwidth and instance model |
+
+[Read the complete engineering roadmap](ROADMAP.md). The plan proposes work and acceptance criteria. The server milestones and game concepts are prospective. Edit `src/plan.ts` or `src/planning.ts` and run `npm run roadmap` to update the Markdown copy. The same content powers the site download.
+
+## Field guides
 
 | Volume | Pages | Section | Original |
 | --- | ---: | --- | --- |
@@ -19,12 +36,11 @@ npm run dev
 ## Build and verify
 
 ```sh
-npm run build
-npm test -- dist
+npm run verify
 npm run preview
 ```
 
-The build type-checks the source and writes the site to `dist/`. The tests verify each PDF’s checksum, render all 79 pages, check internal destinations and chapter starts, and validate the shape of external links. They make no requests to external destinations. Run `npm test` to check the source PDFs before building.
+Verification checks routes, plan coverage, capacity estimates and the roadmap export. The build type-checks the source and writes the site to `dist/`. The tests verify each PDF’s checksum, render all 79 pages, check internal destinations and chapter starts, and validate the shape of external links. They make no requests to external destinations. Run `npm test` to check the source PDFs before building.
 
 Publish the contents of `dist/` on a static HTTP host. Serve `.mjs` as JavaScript and `.pdf` as PDF. The Vite base is relative and routes use URL fragments, so project paths such as `/aether-site/` work without rewrite rules.
 

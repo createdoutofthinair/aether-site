@@ -6,6 +6,8 @@ import {
 import { home, index, parseRoute, pdfPath, read, two, volumes, type Volume } from './guides'
 import { Sound } from './Sound'
 import './styles.css'
+import { Engine, Studio, Overview, Navigation, SiteFooter } from './Portal'
+const Roadmap = lazy(() => import('./Roadmap'))
 
 const FieldIndex = lazy(() => import('./FieldIndex'))
 const Reader = lazy(() => import('./Reader').catch(() => ({
@@ -34,15 +36,17 @@ function Fullscreen() {
   }}>{active ? <Minimize/> : <Maximize/>}</button>
 }
 
-function Header({ volume, reading }: Selection & { reading: boolean }) {
+function Header({ volume, reading, section }: Selection & { reading: boolean, section: string }) {
   return <header className="top">
-    <a className="brand" href={home(volumes[0])} aria-label="AETHER home">
+    <a className="brand" href="#/overview" aria-label="AETHER home">
       <img src="./lockup.png" width="1818" height="450" alt="AETHER — Worlds from imagination"/>
     </a>
-    <nav aria-label="Guide controls">
-      <a className="index-link label" href={index(volume)} aria-haspopup="dialog">
+    <nav aria-label="Site navigation">
+      {!reading && <Navigation current={section}/>}
+      {section==='world' &&
+      <a className="index-link label" aria-label="Field index" href={index(volume)} aria-haspopup="dialog">
         <List/><span>Field index</span>
-      </a>
+      </a>}
       <span className="divider"/>
       <Sound/>
       <Fullscreen/>
@@ -128,23 +132,43 @@ function SelectionScreen({ volume }: Selection) {
   </main>
 }
 
+function readRoute() {
+  const [, id, selected = '', detail = ''] = location.hash.split('/')
+  const section = ['world','motion'].includes(id) ? 'world' :
+    ['engine','studio','roadmap'].includes(id) ? id : 'overview'
+  return { ...parseRoute(section === 'world' ? location.hash : ''), section, selected, detail }
+}
+
 function App() {
-  const [route, setRoute] = useState(() => parseRoute(location.hash))
+  const [route, setRoute] = useState(readRoute)
   const previous = useRef(route.showIndex ? { ...route, showIndex: false } : route)
   const { volume, page, showIndex } = route
   const visible = showIndex ? previous.current : route
 
   useEffect(() => {
     function changed() {
-      const next = parseRoute(location.hash)
+      const next = readRoute()
       if (!next.showIndex) previous.current = next
-      if (!next.showIndex) window.scrollTo(0, 0)
+      const detailChange = next.section === route.section &&
+        (['studio','engine'].includes(next.section) && next.selected || next.section==='roadmap' && next.detail)
+      if (detailChange) {
+        requestAnimationFrame(() => {
+          const area = document.querySelector<HTMLElement>('.workbench')
+          if (!area) return
+          if (window.innerWidth < 851) area.querySelector('.detail')?.scrollIntoView()
+          else if (area.getBoundingClientRect().top < 0) area.scrollIntoView()
+        })
+      } else if (!next.showIndex) window.scrollTo(0, 0)
       setRoute(next)
     }
     window.addEventListener('hashchange', changed)
     return () => window.removeEventListener('hashchange', changed)
-  }, [])
+  }, [route.section])
   useEffect(() => {
+    if (route.section !== 'world') {
+      document.title = 'AETHER — ' + (route.section === 'overview' ? '3D game engine' : route.section[0].toUpperCase()+route.section.slice(1))
+      return
+    }
     document.title = 'AETHER — ' + (showIndex ? 'Field index' : volume.title.join(' ')) + (page ? ' · ' + page : '')
     function keydown(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
@@ -161,11 +185,19 @@ function App() {
     }
     window.addEventListener('keydown', keydown)
     return () => window.removeEventListener('keydown', keydown)
-  }, [volume, page, showIndex])
+  }, [volume, page, showIndex, route.section])
 
+  if (route.section !== 'world') return <div className={'app portal '+route.section+'-page'}>
+    <Header reading={false} volume={volume} section={route.section}/>
+    {route.section==='engine' ? <Engine selected={route.selected}/> :
+      route.section==='studio' ? <Studio selected={route.selected}/> :
+      route.section==='roadmap' ? <Suspense fallback={<div className="busy">Opening roadmap…</div>}>
+        <Roadmap tab={route.selected} selected={route.detail}/></Suspense> : <Overview/>}
+    <SiteFooter/>
+  </div>
   return <div className={visible.page ? 'app reading' : 'app'}>
     {!visible.page && <Scene volume={visible.volume}/>}
-    <Header reading={!!visible.page} volume={visible.volume}/>
+    <Header section="world" reading={!!visible.page} volume={visible.volume}/>
     {visible.page ?
       <Suspense fallback={<div className="busy label">Opening guide…</div>}>
         <Reader volume={visible.volume} key={visible.volume.slug} page={visible.page}/>

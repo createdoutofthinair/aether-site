@@ -10,7 +10,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types test/guides.mjs"
+    "test": "node --experimental-strip-types test/site.mjs && node --experimental-strip-types test/guides.mjs",
+    "roadmap": "node --experimental-strip-types scripts/roadmap.mjs",
+    "verify": "npm run build && node --experimental-strip-types test/site.mjs dist && node --experimental-strip-types test/guides.mjs dist"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
