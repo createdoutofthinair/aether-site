@@ -1,16 +1,14 @@
-export const preview = 'https://unified-planet.cube3.chatgpt.site/'
-export const sceneUrl = (route: string) => preview + route
 export const art = (name: string) => './' + (['valley', 'nerea', 'ridge'].includes(name) ? '' : 'scenes/') + name +
   (['farm', 'canopy', 'veyrak', 'cockpit'].includes(name) ? '.webp' : '.jpg')
 
 export const scenes = [
-  { title: 'Orbital flight', image: 'orbit', place: 'Nerea', route: '', system: 'universe',
+  { title: 'Orbital flight', image: 'orbit', place: 'Nerea', system: 'universe',
     description: 'A 3D game engine for the browser. Fly from orbit to the forest floor with C++, WebAssembly and WebGPU.' },
-  { title: 'Mountain Valley', image: 'valley', place: 'Nerea', route: '#mira', system: 'terrain',
+  { title: 'Mountain Valley', image: 'valley', place: 'Nerea', system: 'terrain',
     description: 'Walk through Mountain Valley. Watch the grass react to each step and the camera move around the trees.' },
-  { title: 'Ridge climb', image: 'ridge', place: 'Mira', route: '#mira-climb', system: 'motion',
+  { title: 'Ridge climb', image: 'ridge', place: 'Mira', system: 'motion',
     description: 'Follow Mira up the ridge. The controller reads the slope, finds handholds and eases back into a walk at the crest.' },
-  { title: 'Hydroponics 03', image: 'farm', place: 'Level Studio', route: 'level.html?level=hydroponics', system: 'spaces',
+  { title: 'Hydroponics 03', image: 'farm', place: 'Level Studio', system: 'spaces',
     description: 'Step inside the growing tower. Inspect its circular decks, ride the lift and follow the crop cycle from harvest to regrowth.' },
 ]
 

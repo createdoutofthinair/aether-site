@@ -4,33 +4,10 @@ import { getDocument, GlobalWorkerOptions, TextLayer, type PDFDocumentProxy, typ
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { pdfPath, read, two, type Volume } from './guides'
 import { pages } from './pages'
+import { pageLinks, type Link } from './readerLinks'
 import './reader.css'
 
 GlobalWorkerOptions.workerSrc = worker
-
-type Link = { name: string, href: string, rect: number[], external: boolean }
-
-async function pageLinks(doc: PDFDocumentProxy, n: number, volume: Volume) {
-  const page = await doc.getPage(n)
-  const { width, height } = page.getViewport({ scale: 1 })
-  const annotations = await page.getAnnotations()
-  const links: Link[] = []
-  for (const { rect, url, dest } of annotations) {
-    const [x0, y0, x1, y1] = rect
-    const box = [x0 / width, 1 - y1 / height, (x1 - x0) / width, (y1 - y0) / height]
-    if (url?.startsWith('https://')) {
-      links.push({ name: url, href: url, rect: box, external: true })
-    } else if (dest) {
-      const target = typeof dest === 'string' ? await doc.getDestination(dest) : dest
-      if (!target) continue
-      const number = 1 + (typeof target[0] === 'number' ? target[0] : await doc.getPageIndex(target[0]))
-      const chapter = volume.chapters.find(([p]) => p === number)
-      const name = chapter ? chapter[1] + ' · page ' + number : 'Page ' + number
-      links.push({ name, href: read(volume, number), rect: box, external: false })
-    }
-  }
-  return links
-}
 
 export default function Reader({ volume, page }: { volume: Volume, page: number }) {
   const [doc, setDoc] = useState<PDFDocumentProxy>()
@@ -118,9 +95,8 @@ export default function Reader({ volume, page }: { volume: Volume, page: number 
       <div className="paper" style={{ width: size * zoom, visibility: failed || ready !== page ? 'hidden' : 'visible' }}>
         <canvas aria-hidden="true" ref={canvas}/>
         <div ref={text} className="page-text"/>
-        {links.map(({ name, href, rect: [x, y, w, h], external }, i) =>
-          <a key={i} href={href} title={name} aria-label={name} target={external ? '_blank' : undefined}
-            rel={external ? 'noopener noreferrer' : undefined}
+        {links.map(({ name, href, rect: [x, y, w, h] }, i) =>
+          <a key={i} href={href} title={name} aria-label={name}
             style={{ left: x * 100 + '%', top: y * 100 + '%', width: w * 100 + '%', height: h * 100 + '%' }}/>)}
       </div>
       {ready === page && !failed && zoom === 1 && <article className="prose">

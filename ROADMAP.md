@@ -384,12 +384,10 @@ Per client in kbit/s = (48 + relevant entities × average bytes per delta) × sn
 
 ## Design references
 
-- [Client-side prediction and reconciliation](https://www.gabrielgambetta.com/client-side-prediction-server-reconciliation.html)
+- Gabriel Gambetta · Client-side prediction and server reconciliation
 
-- [Snapshot interpolation](https://gafferongames.com/post/snapshot_interpolation/)
+- Glenn Fiedler · Snapshot interpolation
 
-- [WebTransport](https://developer.mozilla.org/en-US/docs/Web/API/WebTransport)
+- MDN · WebTransport and WebSocket
 
-- [WebSocket](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket)
-
-- [Agones allocation](https://agones.dev/site/docs/reference/gameserverallocation/)
+- Agones · GameServerAllocation specification

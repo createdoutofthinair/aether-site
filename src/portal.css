@@ -65,7 +65,7 @@
 .spotlight p,.more p { margin:1.25rem 0 2rem }
 .more { align-items:start }
 .more h2:not(.label) { font-size:clamp(2rem,2.65vw,3.2rem) }
-.inline-links,.scene-launches { display:flex; flex-wrap:wrap; gap:.9rem 1.5rem }
+.inline-links,.lab-reading { display:flex; flex-wrap:wrap; gap:.9rem 1.5rem }
 .inline-links a, .textlink { color:var(--cyan); display:inline-flex; align-items:center; gap:.55rem; font-weight:600; min-height:2.3rem }
 .inline-links a:hover,.textlink:hover { text-decoration:underline; text-underline-offset:5px }
 .inline-links svg.lucide { width:1.12rem }
@@ -103,9 +103,9 @@
 .constraint { border-left:2px solid var(--gold); padding:1.25rem 1.55rem; background:linear-gradient(90deg,#ffb3590a,transparent); margin:2rem 0 }
 .constraint span,.detail h3.label,.results .label { display:flex; gap:.6rem; align-items:center; color:var(--gold); margin-bottom:.6rem }
 .detail h3.label,.results .label { color:var(--cyan) }
-.scene-launches { margin:1.7rem 0 2.7rem; gap:.7rem }
-.scene-launches .action { padding:.65rem 1.1rem; font-size:1rem; min-height:2.85rem }
-.scene-launches svg.lucide { width:1rem }
+.lab-reading { margin:1.7rem 0 2.7rem; gap:.7rem }
+.lab-reading .action { padding:.65rem 1.1rem; font-size:1rem; min-height:2.85rem }
+.lab-reading svg.lucide { width:1rem }
 .steps { list-style:none; padding:0 }
 .steps li { display:grid; grid-template-columns:2.6rem 1fr; align-items:baseline; gap:.4rem; border-bottom:1px solid var(--rule); padding:1rem 0 }
 .steps .label { color:var(--cyan) }
@@ -179,7 +179,7 @@
   .pick-list a { font-size:.93rem }
   .pick-list a svg.lucide { display:none }
   .plate { aspect-ratio:1.8; margin-bottom:1.4rem }
-  .scene-launches .action { flex:0 1 auto; font-size:.95rem; padding:.5rem .85rem }
+  .lab-reading .action { flex:0 1 auto; font-size:.95rem; padding:.5rem .85rem }
   .end-links { justify-content:center }
   .steps li { grid-template-columns:2rem 1fr }
   .constraint { padding:.9rem 1rem }

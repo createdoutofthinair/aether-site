@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { home, index, parseRoute, pdfPath, read, volumes } from '../src/guides.ts'
+import { pageLinks } from '../src/readerLinks.ts'
 
 const checksums = {
   'AETHER-Field-Guide.pdf': '6f5a4d2d5d8233a53bbb7e39649d8c10c0fa43ab1c98af1074407f50ddbb0a96',
@@ -40,6 +41,7 @@ for (const volume of volumes) {
       await page.render({ canvas: image.canvas, canvasContext: image.context, viewport }).promise
       pdf.canvasFactory.destroy(image)
       assert.ok((await page.getTextContent()).items.length > 0)
+      const expectedLinks = []
       for (const { dest, url } of await page.getAnnotations()) {
         if (url) {
           assert.equal(new URL(url).protocol, 'https:')
@@ -50,9 +52,13 @@ for (const volume of volumes) {
           const pageNumber = 1 + (typeof target[0] === 'number' ? target[0] : await pdf.getPageIndex(target[0]))
           assert.ok(pageNumber > 0 && pageNumber <= volume.pages)
           if (n === 2) indexPages.add(pageNumber)
+          expectedLinks.push(read(volume, pageNumber))
           internal++
         }
       }
+      const links = await pageLinks(pdf, n, volume)
+      assert.deepEqual(links.map(link => link.href), expectedLinks, volume.pdf+' p. '+n)
+      for (const { href } of links) assert.ok(href.startsWith('#/'+volume.slug+'/page/'))
       page.cleanup()
     }
     for (const [page, chapter] of volume.chapters) assert.ok(indexPages.has(page), chapter)

@@ -1,12 +1,12 @@
 # AETHER · 3D game engine
 
-The React, TypeScript and Vite site for AETHER, a browser 3D engine using C++, WebAssembly and WebGPU. The site presents Unified Planet build 175. Engine and Studio launches open the separate access-controlled preview in a new tab. No engine services or account are required to read the site.
+The React, TypeScript and Vite site for AETHER, a browser 3D engine using C++, WebAssembly and WebGPU. The site presents Unified Planet build 175. Engine and Studio are under development. All navigation stays within the site. No engine services or account are required to read the site.
 
 ## Sections
 
 | Route | Contents |
 | --- | --- |
-| `#/overview` | Select a scene and launch Unified Planet |
+| `#/overview` | Select a scene and explore its engine systems |
 | `#/engine` | Eight engine systems with current boundaries, tests and guide links |
 | `#/studio` | Ten workspaces and test scenarios with instructions and expected observations |
 | `#/roadmap` | Current evidence and a two-week starting plan |
@@ -40,7 +40,7 @@ npm run verify
 npm run preview
 ```
 
-Verification checks routes, plan coverage, capacity estimates and the roadmap export. The build type-checks the source and writes the site to `dist/`. The tests verify each PDF’s checksum, render all 79 pages, check internal destinations and chapter starts, and validate the shape of external links. They make no requests to external destinations. Run `npm test` to check the source PDFs before building.
+Verification checks routes, plan coverage, capacity estimates and the roadmap export. The build type-checks the source and writes the site to `dist/`. The tests verify each PDF’s checksum, render all 79 pages, check internal destinations and chapter starts, and confirm the reader exposes only internal page links. Downloads retain the original PDF annotations. Run `npm test` to check the source PDFs before building.
 
 Publish the contents of `dist/` on a static HTTP host. Serve `.mjs` as JavaScript and `.pdf` as PDF. The Vite base is relative and routes use URL fragments, so project paths such as `/aether-site/` work without rewrite rules.
 
@@ -48,7 +48,7 @@ Publish the contents of `dist/` on a static HTTP host. Serve `.mjs` as JavaScrip
 
 - Select a volume, open the field index with **I**, or use the amber marker to jump to Nerea’s catalogue entry or Mira’s climb.
 - Search the selected volume by subject. Switch the volume in the index to reuse a search.
-- Use **←** and **→** to switch volumes or turn pages. Swipe an unzoomed page, enter a page number, or use the original PDF hotspots. **Esc** closes the index or reader.
+- Use **←** and **→** to switch volumes or turn pages. Swipe an unzoomed page, enter a page number, or follow internal PDF page links. **Esc** closes the index or reader.
 - Link directly to a page, for example `#/motion/page/12`. The reader loads PDF.js and the selected PDF on demand. On portrait phones, the page is followed by the guide’s main prose and headings at reading size. The illustration retains the original tables, labels and diagrams.
 - Ambient audio is optional and starts muted.
 

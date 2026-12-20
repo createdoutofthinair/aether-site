@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Download, ChevronRight, Target, Check, Timer, RadioTower } from 'lucide-react'
 import { art } from './systems'
 import { enginePlan, serverPlan, releases, staffing, production, solo, type Work } from './plan'
-import { capacity, links, presets, next, exportPlan } from './planning'
+import { capacity, references, presets, next, exportPlan } from './planning'
 import { Eyebrow } from './Portal'
 import { two } from './guides'
 import './roadmap.css'
@@ -113,7 +113,7 @@ function WorkList({items,selected,track}:{items:Work[],selected:string,track:str
       </article>
     </div>
     {track==='server' && <aside className="references"><h3>Network design references</h3>
-      <div className="inline-links">{links.map(([name,url])=><a target="_blank" rel="noopener noreferrer" key={url} href={url}>{name}</a>)}</div></aside>}
+      <ul>{references.map(name => <li key={name}>{name}</li>)}</ul></aside>}
   </>
 }
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, type ReactNode } from 'react'
-import { BookOpen, Box, Gamepad2, Menu, Play, X, Map, Compass, Orbit, Activity, RadioTower, Mountain, ScanLine, AudioLines, TreePine, Waypoints, Cpu, Sun, Boxes, PersonStanding, Check, ChevronRight } from 'lucide-react'
-import { art, scenes, systems, sceneUrl } from './systems'
+import { BookOpen, Box, Gamepad2, Menu, X, Map, Compass, Orbit, Activity, RadioTower, Mountain, ScanLine, AudioLines, TreePine, Waypoints, Cpu, Sun, Boxes, PersonStanding, Check, ChevronRight } from 'lucide-react'
+import { art, scenes, systems } from './systems'
 import { labs } from './labs'
 import { read, two, volumes } from './guides'
 import './portal.css'
@@ -25,13 +25,6 @@ export function Navigation({current}: {current: string}) {
     </div>
     {open && <button className="dismiss-menu" aria-label="Dismiss navigation" tabIndex={-1} onClick={() => setOpen(false)}/>}
   </>
-}
-
-export function Launch({ route, children, primary = false }: {route: string, children: ReactNode, primary?: boolean}) {
-  return <a className={'action' + (primary ? ' primary' : '')} href={sceneUrl(route)} target="_blank" rel="noopener noreferrer"
-    title="Open Unified Planet in a new tab · Project access required">
-    <Play fill={primary ? 'currentColor' : 'none'}/>{children}
-  </a>
 }
 
 export function Eyebrow({children}: {children: ReactNode}) {
@@ -83,10 +76,10 @@ export function Overview() {
         <h1>AETHER</h1>
         <p aria-live="polite" key={active}>{scene.description}</p>
         <div className="actions">
-          <Launch primary route={scene.route}>{active === 0 ? 'Launch engine' : 'Launch scene'}</Launch>
-          <a className="action" href="#/studio"><Box/>Explore Studio</a>
+          <a className="action primary" href={'#/engine/'+scene.system}><Cpu/>Explore engine</a>
+          <a className="action" href="#/studio"><Box/>Studio tour</a>
         </div>
-        <div className="requirement">Engine preview requires project access and a WebGPU browser.</div>
+        <div className="requirement">AETHER is in development and isn’t publicly available yet.</div>
       </div>
       <div className="locations">
         <div className="shelf"><h2 className="label">Select scene</h2><i className="rule"/><span className="label">{two(active+1)} <b>/</b> {two(scenes.length)}</span></div>
@@ -148,7 +141,7 @@ export function Engine({selected}: {selected: string}) {
         <h2>{item.title}</h2><p className="lede">{item.intro}</p>
         {item.facts.map(([title,text]) => <section key={title}><h3>{title}</h3><p>{text}</p></section>)}
         <aside className="constraint"><span className="label">Current boundary</span><p>{item.limit}</p></aside>
-        <div className="inline-links"><a href={'#/studio/'+item.lab}><Box/>Test in Studio</a>
+        <div className="inline-links"><a href={'#/studio/'+item.lab}><Box/>Studio test guide</a>
           {item.pages.map(([v,p,t]) => <a key={p} href={read(volumes[v],p)}><BookOpen/>{t}</a>)}
         </div>
       </article>
@@ -160,7 +153,7 @@ export function Engine({selected}: {selected: string}) {
       </div>
       <div><Eyebrow>Archived flight audit</Eyebrow><h2>Where frames still wait</h2>
         <p>In one matched 1080p run on 18 December, High averaged 59.824 fps and Cinematic 59.888 fps. Both recorded four terrain waits. Repeat after vegetation changes and check p99, upload time and worker queues on each target GPU.</p>
-        <div className="inline-links"><a href="#/world/page/43"><Activity/>Recorded timings</a><a href="#/studio/flight"><Compass/>Repeat the route</a></div>
+        <div className="inline-links"><a href="#/world/page/43"><Activity/>Recorded timings</a><a href="#/studio/flight"><Compass/>Flight test guide</a></div>
       </div>
     </section>
   </main>
@@ -168,8 +161,9 @@ export function Engine({selected}: {selected: string}) {
 
 export function Studio({selected}: {selected: string}) {
   const lab = labs.find(l => l.id === selected) ?? labs[0]
+  const related = systems.find(item => item.id === lab.system)!
   return <main className="interior">
-    <Intro tag="Authoring & testing" title="AETHER Studio" image="canopy">Choose a workspace, follow a test and open the scene in Unified Planet. Live scenes require project access and a WebGPU browser.</Intro>
+    <Intro tag="Authoring & testing" title="AETHER Studio" image="canopy">Explore the workspaces and test procedures behind Unified Planet. Studio is still in development.</Intro>
     <div className="workbench labs">
       <div className="pick-list">{labs.map(({title,id,group},i) => <div key={id}>
         {labs[i-1]?.group !== group && <h2 className="label">{group}</h2>}
@@ -181,8 +175,9 @@ export function Studio({selected}: {selected: string}) {
           {lab.id==='flight' && <img className="cockpit" src={art('cockpit')} alt="Aurora cockpit"/>}
         </div>
         <h2>{lab.title}</h2><p className="lede">{lab.purpose}</p>
-        <div className="scene-launches">{lab.links.map(([text,target],i) =>
-          <Launch key={target} route={target} primary={!i}>{text}</Launch>)}</div>
+        <div className="lab-reading">
+          <a className="action" href={'#/engine/'+related.id}><Cpu/>{related.label}</a>
+        </div>
         <h3 className="label"><Waypoints/>Test sequence</h3>
         <ol className="steps">{lab.test.map((step,i) => <li key={step}><span className="label">{two(i+1)}</span>{step}</li>)}</ol>
         <aside className="constraint"><span className="label"><Check/>What to look for</span><p>{lab.observe}</p></aside>

@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert'
-import { readFile, access } from 'node:fs/promises'
+import { readFile, access, readdir } from 'node:fs/promises'
 import { capacity, exportPlan, presets } from '../src/planning.ts'
 import { enginePlan, serverPlan, releases } from '../src/plan.ts'
-import { scenes, systems, art, sceneUrl } from '../src/systems.ts'
+import { scenes, systems, art } from '../src/systems.ts'
 import { labs } from '../src/labs.ts'
 import { volumes } from '../src/guides.ts'
 
@@ -20,11 +20,12 @@ for (const system of systems) {
   assert.ok(labs.some(item=>item.id===system.lab))
   for (const [v,p] of system.pages) assert.ok(p>=1 && p<=volumes[v].pages)
 }
-const routeFiles = ['/', '/terrain-studio.html','/wildlife.html','/studio.html','/level.html','/hangar.html','/characters.html']
-for (const target of [...labs.flatMap(l=>l.links.map(x=>x[1])), ...scenes.map(s=>s.route)]) {
-  const url = new URL(sceneUrl(target))
-  assert.equal(url.origin,'https://unified-planet.cube3.chatgpt.site')
-  assert.ok(routeFiles.includes(url.pathname))
+for (const lab of labs) assert.ok(systems.some(item=>item.id===lab.system))
+const source = new URL('../src/', import.meta.url)
+const files = (await readdir(source)).filter(f => /\.(tsx?|css|json)$/.test(f))
+for (const file of [...files, '../index.html', '../ROADMAP.md']) {
+  const text = await readFile(new URL(file,source), 'utf8')
+  assert.doesNotMatch(text, /https?:\/\/|target=["']_blank|window\.open\(/i, file+' must keep navigation local')
 }
 const work = [...enginePlan,...serverPlan]
 assert.equal(new Set(work.map(w=>w.code)).size,work.length)

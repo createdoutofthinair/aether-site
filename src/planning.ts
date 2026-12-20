@@ -15,12 +15,11 @@ export function capacity({ players, room, nearby, hz, bytes }: typeof presets[nu
   return { snapshot, kbps, mbps, active, reserve, gbHour: mbps * 3600 / 8000 }
 }
 
-export const links = [
-  ['Client-side prediction and reconciliation', 'https://www.gabrielgambetta.com/client-side-prediction-server-reconciliation.html'],
-  ['Snapshot interpolation', 'https://gafferongames.com/post/snapshot_interpolation/'],
-  ['WebTransport', 'https://developer.mozilla.org/en-US/docs/Web/API/WebTransport'],
-  ['WebSocket', 'https://developer.mozilla.org/en-US/docs/Web/API/WebSocket'],
-  ['Agones allocation', 'https://agones.dev/site/docs/reference/gameserverallocation/'],
+export const references = [
+  'Gabriel Gambetta · Client-side prediction and server reconciliation',
+  'Glenn Fiedler · Snapshot interpolation',
+  'MDN · WebTransport and WebSocket',
+  'Agones · GameServerAllocation specification',
 ]
 
 export const next = [
@@ -41,7 +40,7 @@ export function exportPlan() {
       '### '+w.code+' · '+w.title,w.owner+' · '+w.depends,w.current,...w.actions.map(a=>'- [ ] '+a),'**Exit test**  '+w.acceptance,
     ])]),
     '## Bandwidth assumptions', 'Per client in kbit/s = (48 + relevant entities × average bytes per delta) × snapshot rate × 8 × 1.25 / 1000. Divide by 1000 and multiply by connected clients for Mbit/s. This excludes voice, assets, internal traffic and durable service traffic. Reserve 25% extra instance slots. Validate all assumptions with captures.',
-    '## Design references', ...links.map(([label,url]) => '- ['+label+']('+url+')'),
+    '## Design references', ...references.map(name => '- '+name),
   ]
   return lines.join('\n\n')+'\n'
 }
