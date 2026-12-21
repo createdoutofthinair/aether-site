@@ -23,6 +23,7 @@ The React, TypeScript and Vite site for AETHER, a browser 3D engine using C++, W
 | --- | ---: | --- | --- |
 | 01 · Universe & World Engine | 45 | `#/world` | [AETHER-Field-Guide.pdf](public/guides/AETHER-Field-Guide.pdf) |
 | 02 · Motion Control & Physics | 34 | `#/motion` | [AETHER-Motion-Control-and-Physics.pdf](public/guides/AETHER-Motion-Control-and-Physics.pdf) |
+| 03 · Aether Human & Performance | 36 | `#/human` | [AETHER-Human-and-Performance.pdf](public/guides/AETHER-Human-and-Performance.pdf) |
 
 ## Run locally
 
@@ -40,7 +41,7 @@ npm run verify
 npm run preview
 ```
 
-Verification checks routes, plan coverage, capacity estimates and the roadmap export. The build type-checks the source and writes the site to `dist/`. The tests verify each PDF’s checksum, render all 79 pages, check internal destinations and chapter starts, and confirm the reader exposes only internal page links. Downloads retain the original PDF annotations. Run `npm test` to check the source PDFs before building.
+Verification checks routes, plan coverage, capacity estimates and the roadmap export. The build type-checks the source and writes the site to `dist/`. The tests verify each PDF’s checksum, render all 115 pages, check internal destinations and chapter starts, and confirm the reader exposes only internal page links. Downloads retain the original PDF annotations. Run `npm test` to check the source PDFs before building.
 
 Publish the contents of `dist/` on a static HTTP host. Serve `.mjs` as JavaScript and `.pdf` as PDF. The Vite base is relative and routes use URL fragments, so project paths such as `/aether-site/` work without rewrite rules.
 

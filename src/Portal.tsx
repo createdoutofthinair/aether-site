@@ -110,8 +110,8 @@ export function Overview() {
       <a href="#/studio" className="action"><Gamepad2/>Browse test scenes</a></div>
     </section>
     <section className="chapter-block more">
-      <div><Eyebrow>Field guides</Eyebrow><h2>Read the engine notes</h2><p>Two illustrated volumes, 20 chapters and 79 pages. Read online, search inside a volume or save the original PDF.</p>
-        <div className="inline-links"><a href="#/world"><BookOpen/>Universe &amp; World Engine</a><a href="#/motion"><BookOpen/>Motion Control &amp; Physics</a></div>
+      <div><Eyebrow>Field guides</Eyebrow><h2>Read the engine notes</h2><p>Three illustrated volumes, 29 chapters and 115 pages. Read online, search inside a volume or save the original PDF.</p>
+        <div className="inline-links">{volumes.map(v => <a key={v.slug} href={'#/' + v.slug}><BookOpen/>{v.title.join(' ')}</a>)}</div>
       </div>
       <div><Eyebrow>Engineering roadmap</Eyebrow><h2>From one pilot to many</h2><p>The preview runs locally. Explore the proposed path to authoritative physics, persistent worlds and multiplayer at scale.</p>
         <div className="inline-links"><a href="#/roadmap"><Map/>Server roadmap</a><a href="#/roadmap/capacity"><Activity/>Capacity planner</a></div>

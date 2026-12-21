@@ -6,6 +6,7 @@ import { home, index, parseRoute, pdfPath, read, volumes } from '../src/guides.t
 import { pageLinks } from '../src/readerLinks.ts'
 
 const checksums = {
+  'AETHER-Human-and-Performance.pdf': 'b8c55d1f10507fe026edbe43fd7d0e78471c2100057c25a2eff1c5e8af9f53d2',
   'AETHER-Field-Guide.pdf': '6f5a4d2d5d8233a53bbb7e39649d8c10c0fa43ab1c98af1074407f50ddbb0a96',
   'AETHER-Motion-Control-and-Physics.pdf': '0d2a1164c7bc58e23328891b0651ff8bdeb8f6d258cf9d888fd399a94610f6d4',
 }

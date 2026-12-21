@@ -143,7 +143,7 @@ h1 {
 .switch b { padding: 0 .1em }
 .step { width: 2.26rem; height: 2.26rem; border: 1px solid #a1c9d055; border-radius: 2px; background: #0a1623a8 }
 .step:hover:not(:disabled) { color: var(--cyan); background: #173740; border-color: var(--cyan) }
-.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem }
 .card {
   display: flex; isolation: isolate; position: relative; align-items: center; overflow: hidden;
   height: clamp(7.2rem, 15.8svh, 12.5rem); padding: 0 clamp(1.4rem, 2.25vw, 3.5rem);
@@ -186,7 +186,7 @@ dialog::backdrop { background: #000a13ba; backdrop-filter: blur(8px) }
 .sheet { padding: clamp(1.25rem, 3vw, 2.5rem) }
 .sheet h2 { font-size: 2rem; letter-spacing: -.04em }
 .sheet-head .icon { margin-right: -.7rem }
-.index-tabs { display: grid; grid-template-columns: 1fr 1fr; margin-top: 1.5rem; gap: .75rem }
+.index-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 1.5rem; gap: .75rem }
 .index-tabs a {
   font: 600 1rem/1.3 var(--title); background: #112331; padding: .8rem 1rem;
   color: var(--body); border-bottom: 2px solid transparent;
@@ -333,4 +333,15 @@ dialog::backdrop { background: #000a13ba; backdrop-filter: blur(8px) }
   .top nav .icon { width: 40px }
   .woodland .beacon { left: 60%; top: 48% }
   .beacon { --line: .8rem }
+}
+
+.human .portrait img { left:auto; right:0; width:56%; object-position:50% 34% }
+.human .portrait::after { background:linear-gradient(90deg,#050d19 44%,transparent 68%),linear-gradient(#050d1980,transparent 25%,transparent 52%,#050d19 82%) }
+.card[href="#/human"] img { width:48%; object-position:50% 39% }
+@media (max-width: 760px) {
+  .human .portrait img { width:100%; object-position:50% 34% }
+  .human .portrait::after { background:linear-gradient(#050d1990, transparent 36%,#050d19 98%) }
+  .index-tabs { grid-template-columns:1fr; gap:.3rem }
+  .index-tabs a { display:flex;align-items:center;gap:.8rem;padding:.5rem }
+  .index-tabs .label { margin:0 }
 }

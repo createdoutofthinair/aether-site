@@ -75,6 +75,8 @@ function Scene({ volume }: Selection) {
         <span className="target"/><span className="leader"/>
         <span className="site-label label">Nerea</span>
       </a>
+    </div> : volume.slug === 'human' ? <div className="woodland portrait">
+      <img src="./rowan.jpg" alt="Rowan in three-quarter view"/>
     </div> : <div className="woodland">
       <img src="./ridge.jpg" alt="Mira climbing a hillside in Mountain Valley"/>
       <a className="beacon" href={read(volume, 12)} title="Open the ridge climb">
@@ -134,7 +136,7 @@ function SelectionScreen({ volume }: Selection) {
 
 function readRoute() {
   const [, id, selected = '', detail = ''] = location.hash.split('/')
-  const section = ['world','motion'].includes(id) ? 'world' :
+  const section = volumes.some(v => v.slug === id) ? 'world' :
     ['engine','studio','roadmap'].includes(id) ? id : 'overview'
   return { ...parseRoute(section === 'world' ? location.hash : ''), section, selected, detail }
 }

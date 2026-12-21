@@ -1,6 +1,6 @@
 export type Chapter = [page: number, title: string, description: string]
 export type Volume = {
-  slug: 'world' | 'motion'
+  slug: 'world' | 'motion' | 'human'
   number: string
   system: string
   title: [string, string]
@@ -46,6 +46,23 @@ export const volumes: Volume[] = [
       [24, 'Ledges and grips', 'Mantles, ladders and bars'],
       [28, 'Gravity and falls', 'Timing and impact'],
       [31, 'Field notes', 'Checks, controls and credits'],
+    ],
+  },
+  {
+    slug: 'human', number: '03', system: 'Character systems',
+    title: ['Aether Human', '& Performance'],
+    subtitle: 'From a neutral portrait to a speaking, gesturing character',
+    pages: 36, pdf: 'AETHER-Human-and-Performance.pdf', photo: 'rowan.jpg',
+    chapters: [
+      [3, 'Portraits', 'What each camera can see'],
+      [6, 'Correspondence', 'From pixels to a neutral head'],
+      [11, 'The rig', 'Joints, weights and correctives'],
+      [15, 'Living surfaces', 'Skin, eyes and hair'],
+      [20, 'Expression', 'A pose under constraints'],
+      [23, 'Speech', 'From sound to lip contact'],
+      [27, 'Direction', 'Voice, words and gesture'],
+      [31, 'Playback', 'A portable performance'],
+      [34, 'Field notes', 'Camera direction and credits'],
     ],
   },
 ]

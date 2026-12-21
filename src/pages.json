@@ -1800,5 +1800,868 @@
       ],
       "keywords": "Maxwell Pierce WALK THE RIDGE"
     }
+  ],
+  "human": [
+    {
+      "title": "Aether Human & Performance",
+      "notes": [
+        {
+          "heading": "Maxwell Pierce"
+        }
+      ],
+      "keywords": "NEREA    /    CHARACTER STUDIO Aether Human & Performance From a neutral portrait to a speaking, gesturing character PERSONAL ENGINE PROJECT WEBGPU     /     C++    /    WEBASSEMBLY UNIFIED PLANET    /    CHARACTER STUDIO    /    7A12B09"
+    },
+    {
+      "title": "Field index",
+      "notes": [
+        {
+          "body": "Follow one line of dialogue back to the photographs, body rig and timing data that make it possible."
+        }
+      ],
+      "keywords": "Field index 03 Portraits What each camera can see 06 Correspondence From pixels to a neutral head 11 The rig Joints, weights and correctives 15 Living surfaces Skin, eyes and hair 20 Expression A pose under constraints 23 Speech From sound to lip contact 27 Direction Voice, words and gesture 31 Playback A portable performance 34 Field notes Camera direction and credits PORTRAIT STUDY   /   ROWAN Meet Rowan Five references   /   neutral front view"
+    },
+    {
+      "title": "What makes Rowan look like Rowan?",
+      "notes": [
+        {
+          "body": "Watch the tip of the nose, the lower eyelid and the corner of the mouth. Each follows a different rule when Rowan speaks."
+        },
+        {
+          "heading": "Stable form"
+        },
+        {
+          "body": "The bridge and chin keep their proportions through a line. Compare the nose and the width of the jaw in the first two views."
+        },
+        {
+          "heading": "Moving tissue"
+        },
+        {
+          "body": "In the recording, the lower lip drops far enough to reveal a narrow strip of teeth. The cheeks move less than the jaw."
+        },
+        {
+          "heading": "Timed contact"
+        },
+        {
+          "body": "The lips meet briefly for a consonant. Watch how little the corners need to move as the centre of the mouth closes and opens again."
+        }
+      ],
+      "keywords": "What makes Rowan look like Rowan? 01   /   SOURCE PORTRAIT 02   /   FITTED REST POSE 03   /   MID-SENTENCE"
+    },
+    {
+      "title": "Five views of one head",
+      "notes": [
+        {
+          "body": "The front view fixes the spacing of features. Turn the head and the same features reveal how far they project."
+        },
+        {
+          "heading": "Keep the expression still"
+        },
+        {
+          "body": "Use the same resting mouth and relaxed brows across the set. A smile in just one frame shifts the cheeks and can be mistaken for a difference in depth."
+        },
+        {
+          "heading": "Watch the far side"
+        },
+        {
+          "body": "At a steep angle the bridge hides the far eye. Its predicted location carries less evidence than the near lid. The fitting pass reduces the influence of the hidden side."
+        }
+      ],
+      "keywords": "Five views of one head PROFILE OBLIQUE FRONT OBLIQUE PROFILE"
+    },
+    {
+      "title": "What a single portrait leaves open",
+      "notes": [
+        {
+          "body": "Start with Rowan’s front portrait. Which features can you predict before looking at his other photographs? Both renders use the complete set."
+        },
+        {
+          "heading": "Supported by the image"
+        },
+        {
+          "body": "The near-frontal outline, eyebrow arcs and visible lip edges provide direct constraints. Inspect them before judging the side view."
+        },
+        {
+          "heading": "Filled from the base"
+        },
+        {
+          "body": "A frontal image alone cannot establish the projection of the nose or the sweep under the jaw. The neutral head supplies a starting shape for both."
+        },
+        {
+          "heading": "The useful next image"
+        },
+        {
+          "body": "A clean profile with the chin clear of the collar adds a new constraint. A second frontal crop mostly repeats the information already available."
+        }
+      ],
+      "keywords": "What a single portrait leaves open PHOTOGRAPH   /   FRONT RENDER   /   OBLIQUE RENDER   /   PROFILE"
+    },
+    {
+      "title": "478 addresses on the face",
+      "notes": [
+        {
+          "body": "Every point has a stable index. Compare the dense rings at the eyelids and lips with the wider spacing across the cheeks."
+        },
+        {
+          "heading": "Read the rings"
+        },
+        {
+          "body": "Each eye has an inner group of iris samples and an outer contour along the lids. Follow the spacing at the corners."
+        },
+        {
+          "heading": "Compare the lips"
+        },
+        {
+          "body": "Two contours describe the opening and the outer edge. The distance between them changes across the mouth."
+        },
+        {
+          "heading": "Find the anchors"
+        },
+        {
+          "body": "The amber marks pick out the two outer eye corners, the nose tip and the chin. Turn the page for their coordinates."
+        }
+      ],
+      "keywords": "478 addresses on the face ROWAN   /   FRONT ROWAN   /   OBLIQUE"
+    },
+    {
+      "title": "The same index in two spaces",
+      "notes": [
+        {
+          "body": "Point 1 lies near the nose tip. Its image coordinates and its neutral anchor describe the same feature in different units."
+        },
+        {
+          "heading": "Build the reference once"
+        },
+        {
+          "body": "The neutral map contains 464 surface intersections, four depth estimates on the silhouette and ten iris-plane samples. Their sum gives each detected point a partner on this base."
+        },
+        {
+          "heading": "Remove the camera first"
+        },
+        {
+          "body": "The detector scales horizontal and vertical coordinates by image size. Its depth also uses image width. Subtracting these values directly from millimetres would make face shape depend on the crop."
+        }
+      ],
+      "keywords": "The same index in two spaces ID SITE IMAGE X IMAGE Y BIND Z 33 Eye corner 322.3 px 674.1 px -8.12 mm 263 Eye corner 836.4 px 674.2 px -6.60 mm 1 Nose 581.0 px 928.6 px 42.14 mm 152 Chin 578.1 px 1352.5 px 12.93 mm"
+    },
+    {
+      "title": "Why the profile changes the fit",
+      "notes": [
+        {
+          "body": "These are three projections of the same neutral anchor set. The nose and chin separate along the depth axis as the view rotates."
+        },
+        {
+          "heading": "Estimate a camera"
+        },
+        {
+          "body": "An affine fit predicts where the current anchors should appear in each side image. A point on the visible cheek carries more weight than one hidden behind the nose."
+        },
+        {
+          "heading": "Read the residual"
+        },
+        {
+          "body": "The difference between prediction and observation is the residual. The fit reduces the influence of large outliers before translating consistent differences into local shape changes."
+        },
+        {
+          "heading": "Check the silhouette"
+        },
+        {
+          "body": "A profile supplies a direct tip measurement. A shallow or reversed view can give a misleading answer, so the profile pass checks orientation before accepting it."
+        }
+      ],
+      "keywords": "Why the profile changes the fit 0°   /   BIND 45°   /   BIND 90°   /   BIND"
+    },
+    {
+      "title": "How a landmark moves nearby skin",
+      "notes": [
+        {
+          "body": "The skin contains far more vertices than there are observations. A continuous displacement field carries a sparse correction across the surface."
+        },
+        {
+          "body": "Blue-grey dots mark neutral anchors. Amber arrows show a hypothetical shift near the nose."
+        },
+        {
+          "heading": "Scatter the offsets"
+        },
+        {
+          "body": "The fitter stores displacements on a 49 × 59 × 43 grid. Each landmark has a weight from zero to one. The normalisation stays independent of that weight."
+        },
+        {
+          "heading": "Sample the result"
+        },
+        {
+          "body": "At an anchor, trilinear interpolation blends the eight surrounding grid values. The difference between that interpolated motion and the target becomes the next correction."
+        },
+        {
+          "heading": "Narrow the support"
+        },
+        {
+          "body": "The first pass moves broad regions. Later passes use local point spacing to concentrate corrections at crowded features, such as a lip edge, without dragging the entire cheek."
+        }
+      ],
+      "keywords": "How a landmark moves nearby skin NOSE AND MOUTH   /   ILLUSTRATIVE VECTOR FIELD"
+    },
+    {
+      "title": "How the solver preserves each triangle",
+      "notes": [
+        {
+          "body": "The solver checks local geometry before allowing a lower-cost step to replace the current surface."
+        },
+        {
+          "heading": "Preserve orientation"
+        },
+        {
+          "body": "The new face vector projected onto the original must retain more than 45% of the original area. The flattened example keeps only 21%."
+        },
+        {
+          "heading": "Protect the edges"
+        },
+        {
+          "body": "An affected edge must stay between roughly 0.6 and 1.6 times its original length. Further checks protect corner angles and the ratio of long to short edges."
+        },
+        {
+          "heading": "Accept less if necessary"
+        },
+        {
+          "body": "The solver estimates local rotations and tests the proposal. It accepts a step only if cost falls and the shape checks pass. It can stop before reaching every target."
+        }
+      ],
+      "keywords": "How the solver preserves each triangle INPUT PROJECTED AREA    100% CANDIDATE PROJECTED AREA    90% REJECT PROJECTED AREA    21%"
+    },
+    {
+      "title": "A skeleton inside the surface",
+      "notes": [
+        {
+          "body": "The joint hierarchy sets the large movements. The dots behind it come from the skin mesh and stop where separate outfit parts take over."
+        },
+        {
+          "heading": "163 joints"
+        },
+        {
+          "body": "The root carries the pelvis. Spine, neck and head accumulate their parents’ transforms. The arm branches inherit chest movement before any gesture is added."
+        },
+        {
+          "heading": "Read the profile"
+        },
+        {
+          "body": "The jaw joint lies behind the lips. Rotation around that pivot changes both the height and depth of the chin. The eye joints sit farther forward and can turn independently."
+        }
+      ],
+      "keywords": "A skeleton inside the surface SPINE05 SPINE01 HEAD LOWERARM01.L HEAD JAW EYE.L"
+    },
+    {
+      "title": "How strongly does the jaw pull?",
+      "notes": [
+        {
+          "body": "Each skin vertex stores up to four joint indices and corresponding weights. Their relative values determine how a bend spreads."
+        },
+        {
+          "heading": "A weighted bend"
+        },
+        {
+          "body": "For each influencing joint, the renderer takes the vertex out of its bind pose and into the current pose. It adds those transformed positions in proportion to the stored weights."
+        },
+        {
+          "heading": "Look at the transition"
+        },
+        {
+          "body": "Amber follows the jaw joint strongly. Cyan shares motion with neighbouring joints. The colour transition traces the gradual change in influence along the chin."
+        }
+      ],
+      "keywords": "How strongly does the jaw pull? JAW JOINT   /   PROFILE PROJECTION 0–5% 5–66% ABOVE 66% INFLUENCES VERTICES SHARE 1 5,886 18.2% 2 11,069 34.3% 3 5,999 18.6% 4 9,360 29.0%"
+    },
+    {
+      "title": "The mouth has several moving parts",
+      "notes": [
+        {
+          "body": "A jaw rotation opens the bite. Soft tissue, teeth and tongue still need different motions to keep the profile convincing."
+        },
+        {
+          "heading": "Reading the cutaway"
+        },
+        {
+          "body": "Both sides are projected onto one plane to expose the internal parts. A target stores a change in shape. The skin has 40 such targets, while the bite has none. A part with no targets can still move through its joint bindings."
+        }
+      ],
+      "keywords": "The mouth has several moving parts IRIS LASHES BITE TONGUE MESH VERTICES TARGETS Skin 32,314 40 Bite 4,712 0 Tongue 264 0 Brows 126 15 Lashes 250 6"
+    },
+    {
+      "title": "More triangles without losing the bindings",
+      "notes": [
+        {
+          "body": "A fitted vertex can already support a lash root or an expression. Refining the posed skin in a second range keeps those original addresses available."
+        },
+        {
+          "heading": "Keep the original"
+        },
+        {
+          "body": "The Rowan mesh has 61,808 skin triangles. Sparse expression deltas still refer to the original vertices after the body moves."
+        },
+        {
+          "heading": "Share each edge"
+        },
+        {
+          "body": "Two adjacent triangles use the same new edge point. One complete four-way split of this skin would produce 247,232 triangles."
+        },
+        {
+          "heading": "Inspect a moving edge"
+        },
+        {
+          "body": "Watch the upper lip in profile as it lifts. A finer outline can hide faceting. It cannot repair a badly placed mouth corner or an incorrect jaw pivot."
+        }
+      ],
+      "keywords": "More triangles without losing the bindings 01   /   BOUND TRIANGLE 04   /   RENDER TRIANGLES"
+    },
+    {
+      "title": "Which photograph supplies this pixel?",
+      "notes": [
+        {
+          "body": "A texture atlas flattens the surface into a sheet. Each location on that sheet can receive colour from several photographs."
+        },
+        {
+          "heading": "Project a surface point"
+        },
+        {
+          "body": "Find the triangle over an atlas pixel and interpolate its 3D position. Each fitted camera projects that position back into its own photograph."
+        },
+        {
+          "heading": "Choose reliable samples"
+        },
+        {
+          "body": "Weight falls at grazing angles, near the frame edge and when depth suggests the surface is hidden. The middle image uses false colour to show source regions."
+        },
+        {
+          "heading": "Preserve local detail"
+        },
+        {
+          "body": "The blend reduces broad lighting differences separately from fine contrast. This helps carry freckles around a cheek without painting a second nose shadow onto it."
+        }
+      ],
+      "keywords": "Which photograph supplies this pixel? 01   /   COLOUR ATLAS 02   /   SOURCE REGIONS 03   /   RENDERED SURFACE"
+    },
+    {
+      "title": "Read skin under moving light",
+      "notes": [
+        {
+          "body": "Move the light across a stationary face. The bright reflection should move with it. Pigmentation should stay attached to the skin."
+        },
+        {
+          "heading": "Separate the light"
+        },
+        {
+          "body": "The renderer stores incoming diffuse light and camera-space depth in auxiliary buffers. It works in linear light so that averaging has a physical meaning."
+        },
+        {
+          "heading": "Spread the diffuse term"
+        },
+        {
+          "body": "A horizontal pass runs at half size. Vertical reconstruction runs at skin pixels. Depth differences help keep a bright cheek from bleeding across its silhouette."
+        },
+        {
+          "heading": "Keep reflections sharp"
+        },
+        {
+          "body": "The final pass combines softened illumination with pigment and reflections. A sharp highlight can cross a broad, softly lit cheek without smearing the pores."
+        }
+      ],
+      "keywords": "Read skin under moving light RAKE LEFT SOFTBOX RAKE RIGHT"
+    },
+    {
+      "title": "A lid edge is narrower than a landmark",
+      "notes": [
+        {
+          "body": "A few pixels can change an alert expression into a squint. The eye pass checks the image around the predicted contour."
+        },
+        {
+          "heading": "Source portrait"
+        },
+        {
+          "body": "Follow the upper and lower margins from one corner to the other. The opening changes height along the curve."
+        },
+        {
+          "heading": "Segmented opening"
+        },
+        {
+          "body": "The cyan mask isolates the visible aperture. The iris, eyelid margin and lash line each provide a different constraint."
+        },
+        {
+          "heading": "Separate the evidence"
+        },
+        {
+          "body": "The pass distinguishes the white and tear line, iris, pupil and possible lash ridges. It skips this refinement if the iris centres are fewer than 65 pixels apart."
+        },
+        {
+          "heading": "Test the blink"
+        },
+        {
+          "body": "A mirrored pass checks corresponding anatomy. Compare the result at rest and through closure. A dark liner or a broad shadow can otherwise masquerade as lashes."
+        }
+      ],
+      "keywords": "A lid edge is narrower than a landmark"
+    },
+    {
+      "title": "A strand starts with a direction",
+      "notes": [
+        {
+          "body": "The image records a visible lock of hair. The groom needs a root on the scalp, a direction in space and a shape that survives a change of view."
+        },
+        {
+          "heading": "Measure the local pattern"
+        },
+        {
+          "body": "A small neighbourhood of brightness gradients reveals a preferred axis. A clear run of parallel hairs gives stronger evidence than a crossing or a flat patch."
+        },
+        {
+          "heading": "Resolve the direction"
+        },
+        {
+          "body": "A line alone has two possible directions. The fit checks the local guide, then combines visible observations according to coherence, density and camera angle."
+        },
+        {
+          "heading": "Grow from the surface"
+        },
+        {
+          "body": "The guide provides direction, colour and lift. Nearby strands share the larger bend. The portrait renders use 120,000 strands per character with 14 steps along each strand."
+        }
+      ],
+      "keywords": "A strand starts with a direction SOURCE   /   HAIRLINE GROOM   /   FRONT GROOM   /   OBLIQUE"
+    },
+    {
+      "title": "Look underneath the hairline",
+      "notes": [
+        {
+          "body": "At an oblique angle the gap between a lock and the scalp becomes visible. This is where the root layer earns its place."
+        },
+        {
+          "heading": "Cover the base"
+        },
+        {
+          "body": "The scalp layer carries a hair pattern beneath the separate strands. It fills small gaps while leaving the outer fibres free to break up the silhouette."
+        },
+        {
+          "heading": "Attach the roots"
+        },
+        {
+          "body": "The GPU evaluates root anchors on the moving surface. Guide order distributes reduced sets across the scalp, so a lower detail level still covers the head."
+        },
+        {
+          "heading": "Check the shadow"
+        },
+        {
+          "body": "Sixteen depth slices accumulate fibre coverage along the light direction. Rotate the key light. Watch the light pick out the fine tips above the denser pattern at the roots."
+        }
+      ],
+      "keywords": "Look underneath the hairline ROWAN   /   TEMPLE ROWAN   /   LOW ANGLE"
+    },
+    {
+      "title": "The small movements between words",
+      "notes": [
+        {
+          "body": "Follow the centre of Rowan’s lips across three frames of the same recording. The shape changes while the eyebrows and cheeks remain relatively still."
+        },
+        {
+          "heading": "A moment of contact"
+        },
+        {
+          "body": "The upper and lower lip meet along a thin line. The corners stay relaxed, and the head remains angled towards the listener."
+        },
+        {
+          "heading": "A small opening"
+        },
+        {
+          "body": "The lower jaw turns and the teeth become visible. Compare the distance from the lower lip to the chin with the movement of the brow."
+        },
+        {
+          "heading": "A quiet return"
+        },
+        {
+          "body": "The lips meet again. The head and gaze continue through the phrase, so the mouth can settle without the whole face coming to a stop."
+        }
+      ],
+      "keywords": "The small movements between words 01   /   LIPS TOGETHER 02   /   PARTED LIPS 03   /   RETURN"
+    },
+    {
+      "title": "How the lips meet between syllables",
+      "notes": [
+        {
+          "body": "At the end of a syllable, Rowan’s lips come together while the corners stay relaxed. The rig controls the centre of the mouth and its corners separately."
+        },
+        {
+          "heading": "Round the vowel"
+        },
+        {
+          "body": "As the lips move forward, the rig reduces the outward pull at each corner. With pursing at 0.8, the remaining pull is about 45% of its initial value."
+        },
+        {
+          "heading": "Close the centre"
+        },
+        {
+          "body": "At full contact the jaw opening drops to zero. The upper lip settles and the rig scales the pull at the corners by a further factor of 0.27."
+        },
+        {
+          "heading": "Release the lips"
+        },
+        {
+          "body": "As the next vowel begins, the jaw can open again. The cheek follows the smaller movement at the corner, keeping the transition local to the mouth."
+        }
+      ],
+      "keywords": "How the lips meet between syllables"
+    },
+    {
+      "title": "Protect the blink and the lip seam",
+      "notes": [
+        {
+          "body": "The rig measures clearance on the fitted face. A narrow eye and a wide eye can therefore respond differently to the same pose."
+        },
+        {
+          "heading": "Measure travel"
+        },
+        {
+          "body": "The rig samples the lid gap and estimates how much each shape moves the two margins. It first accounts for changes already caused by the expression."
+        },
+        {
+          "heading": "Reserve closure"
+        },
+        {
+          "body": "For a measured gap over 2 mm, excessive narrowing can trigger relief once the estimated loss passes 23% of that gap. Closure then uses the remaining travel."
+        },
+        {
+          "heading": "Smooth the displacement"
+        },
+        {
+          "body": "Local masks keep seam duplicates together. The corrective pass smooths animated offsets, leaving the fitted neutral form intact. Check the lip seam again at rest."
+        }
+      ],
+      "keywords": "Protect the blink and the lip seam LEFT-FACING PROFILE OPPOSITE PROFILE"
+    },
+    {
+      "title": "One line, three kinds of time",
+      "notes": [
+        {
+          "body": "“I built the grid to become more than a system, a place where ideas could live.” The first phrase lasts 4.72 seconds. Its lips, emphasis and meaning change at different rates."
+        },
+        {
+          "heading": "Mouth intervals"
+        },
+        {
+          "body": "The upper band marks timed mouth shapes. Amber marks closure cues. Intervals can overlap, so the mouth blends neighbouring requests."
+        },
+        {
+          "heading": "Voice samples"
+        },
+        {
+          "body": "The traces show 25 estimates per second. Stress and pitch emphasis follow local changes in the delivery, even inside one long mouth cue."
+        },
+        {
+          "heading": "Sentence span"
+        },
+        {
+          "body": "The lower band carries a longer reading of the words. It can change the expression across a phrase while individual consonants keep their timing."
+        }
+      ],
+      "keywords": "One line, three kinds of time SPEECH GATE STRESS PITCH EMPHASIS 0 0.25 0.5 0.75 1 0 s 1 s 2 s 3 s 4 s 5 s SENTENCE 01    /    0.00–4.72 S"
+    },
+    {
+      "title": "Finding emphasis in a voice",
+      "notes": [
+        {
+          "body": "A 48 ms analysis window advances by 40 ms. Adjacent windows share eight milliseconds of sound, enough to follow a changing syllable."
+        },
+        {
+          "heading": "Find periodicity"
+        },
+        {
+          "body": "The analyser averages groups of four samples and removes the local mean. It compares the result with delayed copies. A strong repeat gives an estimate of pitch."
+        },
+        {
+          "heading": "Estimate stress"
+        },
+        {
+          "body": "Before smoothing, the stress score mixes 52% relative level, 26% elevated pitch and 22% pitch rise. A gate reduces the contribution of quiet or unvoiced frames."
+        },
+        {
+          "heading": "Follow a longer arc"
+        },
+        {
+          "body": "A second pass examines up to two seconds at a time, stepping by 15 rows, or 0.6 seconds. Interpolation returns those slower energy and tone estimates to the same clock."
+        }
+      ],
+      "keywords": "Finding emphasis in a voice WINDOW 1     /     768 SAMPLES WINDOW 2     /     768 SAMPLES WINDOW 3     /     768 SAMPLES WINDOW 4     /     768 SAMPLES 0 MS 40 MS 80 MS 120 MS 160 MS 640 SAMPLES PER STEP     /     128 SHARED SAMPLES     /     25 ESTIMATES PER SECOND"
+    },
+    {
+      "title": "Nine cues for a moving mouth",
+      "notes": [
+        {
+          "body": "A viseme is a visible speech shape. Several sounds can share one shape. Each interval contributes a blend of actions before contact and expression limits apply."
+        },
+        {
+          "body": "The two zero rows behave differently. Rest releases the mouth. A seal actively suppresses opening, even if a neighbouring vowel has already begun to contribute. The counts also explain why the small-opening cue matters so much in this take."
+        }
+      ],
+      "keywords": "Nine cues for a moving mouth CUE MAIN ACTION JAW ROUND WIDE COUNT WHAT TO INSPECT X Rest 0 0 0 14 Return between sounds A Lip seal 0 0 0 21 Both lips meet B Small opening 0.098 0 0.19 88 Stress adds articulation C Spread opening 0.245 0 0.31 17 Corners widen D Open vowel 0.460 0 0.08 4 Largest basic jaw request E Rounded opening 0.340 0.46 0 15 Open and round together F Narrow rounding 0.148 0.68 0 23 Strong forward lip shape G Dental contact 0.052 0 0.025 7 Lower lip meets upper teeth H Tongue cue 0.195 0 0.09 3 Internal tongue movement"
+    },
+    {
+      "title": "Open the vowel, keep the consonant",
+      "notes": [
+        {
+          "body": "The same saved cue intervals drive three passes through the face solver. Only the speech jaw multiplier changes. The vertical scale shows a rig weight, not a physical distance."
+        },
+        {
+          "heading": "At 0.18 seconds"
+        },
+        {
+          "body": "The closure cue is active. The solver returns zero opening in all three passes. The neighbouring small-opening cue cannot force the lips apart."
+        },
+        {
+          "heading": "At 0.45 seconds"
+        },
+        {
+          "body": "The three jaw weights reach 0.085, 0.199 and 0.281. A larger multiplier helps a quiet syllable read, but the speaker’s timing stays fixed."
+        },
+        {
+          "heading": "At the widest point"
+        },
+        {
+          "body": "In the first five seconds, the peaks are 0.182, 0.426 and 0.601. Check the teeth and upper lip in profile before accepting the largest setting."
+        }
+      ],
+      "keywords": "Open the vowel, keep the consonant 50% JAW 117% JAW 165% JAW 0 0.2 0.4 0.6 0.8 0 s 1 s 2 s 3 s 4 s 5 s VIOLET BANDS   /   LIP SEAL INTERVALS"
+    },
+    {
+      "title": "How the voice suggests a pose",
+      "notes": [
+        {
+          "body": "The performance track carries several possible expressions at once. The leading weight describes an animation choice. It cannot establish what a speaker feels."
+        },
+        {
+          "heading": "Compare four signals"
+        },
+        {
+          "body": "Each authored anchor describes a combination of tone, energy, pitch rise and stress. The solver scales the differences and gives nearby anchors more weight. A quiet gate can suppress the whole group."
+        },
+        {
+          "heading": "Read the spread"
+        },
+        {
+          "body": "The top two weights are close. Smoothing across neighbouring rows keeps the face from switching abruptly. The still at left shows a separate moment from the recorded take."
+        }
+      ],
+      "keywords": "How the voice suggests a pose CANDIDATE POSES   /   0.80 S Embarrassed 0.190 Amusement 0.183 Genuine smile 0.132 Joy 0.127 Subtle smile 0.059"
+    },
+    {
+      "title": "When the words temper the voice",
+      "notes": [
+        {
+          "body": "The opening sentence receives a strong neutral score. Watch what happens to three voice-driven poses when the saved 100% text influence is applied."
+        },
+        {
+          "heading": "Select the candidates"
+        },
+        {
+          "body": "The sentence pass takes up to three mapped labels scoring above 0.10. Neutral has its own role. Scores can coexist and need not add to one."
+        },
+        {
+          "heading": "Scale the trust"
+        },
+        {
+          "body": "Approval scores 0.263. Subtract 0.10, divide by 0.65 and multiply by the remaining non-neutral share. The resulting trust is roughly 0.076."
+        },
+        {
+          "heading": "Preserve the voice"
+        },
+        {
+          "body": "The blend fades through phrase boundaries. The acoustic rows remain available so an editor can turn down the words and hear the same take again."
+        }
+      ],
+      "keywords": "When the words temper the voice POSE VOICE ALONE COMBINED CHANGE SAMPLE Embarrassed 0.190 0.103 -46.0% 0.80 s Amusement 0.183 0.099 -46.0% 0.80 s Genuine smile 0.132 0.071 -46.0% 0.80 s SENTENCE SCORES   /   INDEPENDENT LABELS Neutral 0.698 Approval 0.263 Optimism 0.050"
+    },
+    {
+      "title": "Give each channel a job",
+      "notes": [
+        {
+          "body": "The rig has 46 named pose entries including Neutral. A pose can request many actions, but the speech pass reserves the movements needed for intelligible dialogue."
+        },
+        {
+          "heading": "Brow and lid"
+        },
+        {
+          "body": "Stress adds 0.24 times its scaled value to brow lift and 0.11 to eye opening. Pitch emphasis adds a further 0.17 and 0.12 respectively. The rig clamps the result."
+        },
+        {
+          "heading": "Mouth and jaw"
+        },
+        {
+          "body": "The voice pose mixer skips direct opening, compression, pursing, elevation and retraction. Timed speech keeps control of those channels. A smile can still influence the corners."
+        },
+        {
+          "heading": "Expression strength"
+        },
+        {
+          "body": "The saved performance uses 275%. The control reaches 500%, but the final weights remain bounded. At high gain several different phrases may hit the same limit and look alike."
+        }
+      ],
+      "keywords": "Give each channel a job"
+    },
+    {
+      "title": "A gesture belongs to a phrase",
+      "notes": [
+        {
+          "body": "Rowan’s hands rise and settle over a longer interval than the lips. The arm controller follows the recording clock, so a seek returns to the corresponding part of the gesture."
+        },
+        {
+          "heading": "Start with a capture"
+        },
+        {
+          "body": "Three motion trials provide chest angles and upper-arm and forearm directions at 15 Hz. Storing directions relative to the shoulders lets the rig use its own limb lengths."
+        },
+        {
+          "heading": "Fit the arms"
+        },
+        {
+          "body": "The solver keeps the elbow away from the ribs and the hand in front of the torso. It redirects broad sideways sweeps towards the listener and shares twist along the forearm."
+        },
+        {
+          "heading": "Settle at a pause"
+        },
+        {
+          "body": "Longer gaps bring the arms towards rest. Neck compensation reduces the effect of chest rotation on the head. Lower Hand gestures if the hands compete with the words."
+        }
+      ],
+      "keywords": "A gesture belongs to a phrase 01   /   REACH 02   /   RETURN 03   /   REST"
+    },
+    {
+      "title": "What travels with a performance?",
+      "notes": [
+        {
+          "body": "The .aetherplay file preserves an editable take. It carries the original encoded audio and the estimates needed to reproduce the direction without repeating the analysis."
+        },
+        {
+          "body": "The reader checks the AETHPLAY signature, reads a four-byte little-endian length and validates the manifest against the remaining audio bytes. Character assets stay in Studio. Keep the matching avatar available when moving a take to another machine."
+        }
+      ],
+      "keywords": "What travels with a performance? Signature 8 BYTES Length 4 BYTES UTF-8 manifest 1,025,089 BYTES Original MP3 492,285 BYTES SECTION SAVED EXAMPLE PURPOSE Timing 29.727 s  /  25 Hz Align the face and body to the player Mouth 192 cue intervals Blend neighbouring speech shapes Direction 744 rows  /  7 transcript segments Keep acoustic and combined estimates Actor Rowan  /  working copy Resolve the character in Studio Controls 275% expression  /  65% hands Restore performance choices"
+    },
+    {
+      "title": "Replay the same line twice",
+      "notes": [
+        {
+          "body": "Use the same recording to compare two choices of direction. Change one control at a time and listen for the same consonant on each pass."
+        },
+        {
+          "heading": "01    Load the take"
+        },
+        {
+          "body": "Choose Load performance and select the .aetherplay file. Confirm the actor and duration. Play recording uses the stored track. Loading a new MP3 instead begins a fresh analysis."
+        },
+        {
+          "heading": "02    Isolate the motion"
+        },
+        {
+          "body": "Start at 65% hand gestures and 30% head movement, the values in this take. Reduce hands to zero. Then adjust head movement independently."
+        },
+        {
+          "heading": "03    Save a variation"
+        },
+        {
+          "body": "Return to the first phrase. Vary text influence while keeping speech jaw at 117%. Export performance under a different name so both readings remain available."
+        }
+      ],
+      "keywords": "Replay the same line twice"
+    },
+    {
+      "title": "Choose what the next person needs",
+      "notes": [
+        {
+          "body": "A viewer needs a movie. An animator may want a baked rig. A director who still wants to change the reading needs the performance file."
+        },
+        {
+          "heading": "Record a loaded sample"
+        },
+        {
+          "body": "Load audio or a saved performance. Under Dialogue, choose Record loaded sample at either resolution. Studio rewinds, sets the portrait camera and starts capture when a frame is available."
+        },
+        {
+          "heading": "Check the result"
+        },
+        {
+          "body": "The recorder targets up to 30 frames per second. Both sizes use the same composition and a 160 kb/s audio target. Check the saved file for lip sync, especially near the end."
+        },
+        {
+          "body": "For a review session, keep the performance file beside the movie. The movie preserves the camera choices. The performance file lets the director revisit the same sentence with different movement and expression settings."
+        }
+      ],
+      "keywords": "Choose what the next person needs OUTPUT INCLUDES USE IT FOR KEEP SEPARATELY Performance Audio, cues, analysis, settings Re-editing in Studio Matching avatar assets Baked GLB Rig animation tracks Animation interchange Source audio 720p video 1280 × 720, 3.5 Mb/s target A smaller review copy Editable take 1080p video 1920 × 1080, 6 Mb/s target Larger presentation Editable take"
+    },
+    {
+      "title": "Three framings for the same speaker",
+      "notes": [
+        {
+          "body": "Camera distance decides which part of the performance carries the line. These frames come from the supplied 1280 × 720 Studio recording."
+        },
+        {
+          "heading": "Read the consonant"
+        },
+        {
+          "body": "Move close to follow the lip seam and the lower eyelids. A tiny change in opening becomes visible against the hard edge of the teeth."
+        },
+        {
+          "heading": "Follow the reach"
+        },
+        {
+          "body": "Pull back until the wrists stay inside the frame. The space between each hand and the chest makes the direction of the gesture easy to read."
+        },
+        {
+          "heading": "See the whole stance"
+        },
+        {
+          "body": "A full-body frame keeps both feet in sight. The shoulders and hands move above a stable base, giving the gesture a clear point of reference."
+        }
+      ],
+      "keywords": "Three framings for the same speaker"
+    },
+    {
+      "title": "Inside this edition",
+      "notes": [
+        {
+          "body": "The diagrams use exported coordinates and recorded tracks. Rowan appears with fitted hair, scalp textures and skin shading. The dialogue frames come from the supplied Studio recording."
+        },
+        {
+          "heading": "Portrait and rig evidence"
+        },
+        {
+          "body": "The portrait views use Rowan’s five reference photographs. The rig diagrams and counts come from the Rowan GLB. The plotted joint positions accumulate its rest translations."
+        },
+        {
+          "heading": "Performance evidence"
+        },
+        {
+          "body": "The timing plots use the supplied 29.727-second .aetherplay take. The engine was sampled at 501 instants for each jaw setting. These values describe a rig response. They do not measure lip distance or the accuracy of an emotion estimate."
+        },
+        {
+          "heading": "Geometry and expression"
+        },
+        {
+          "body": "Character foundations use MakeHuman core assets. Credits include the MakeHuman team, Manuel Bastioni, Jonas Hauquier and Thomas Larsson. Smile calibration uses aggregate ratios from the Face Cap sample distributed with three.js."
+        },
+        {
+          "heading": "Movement data"
+        },
+        {
+          "body": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. The conversation rig uses trials 18_08, 19_08 and 13_14, with Bruce Hahne’s BVH conversion via the CMU motion archive."
+        }
+      ],
+      "keywords": "Inside this edition SELECT A SOURCE CORE GEOMETRY MOTION CAPTURE SMILE REFERENCE"
+    },
+    {
+      "title": "Listen once. Then watch the hands.",
+      "notes": [
+        {
+          "body": "Replay the opening sentence with hand gestures turned down. Bring them back until the first reach helps you hear which word Rowan means to stress."
+        },
+        {
+          "heading": "Maxwell Pierce OPEN CHARACTER STUDIO"
+        }
+      ],
+      "keywords": "Listen once. Then watch the hands."
+    }
   ]
 }
